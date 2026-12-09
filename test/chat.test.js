@@ -53,3 +53,9 @@ test('gemini is the default provider and model can be overridden', () => {
 test('custom persona from env replaces the default', () => {
   assert.match(getSystemPrompt({ AMY_SYSTEM_PROMPT: 'تو یک شاعر هستی' }), /^تو یک شاعر هستی/);
 });
+
+test('ollama works without an API key', () => {
+  const c = resolveConfig({ AI_PROVIDER: 'ollama' });
+  assert.equal(c.baseUrl, 'http://localhost:11434/v1');
+  assert.ok(c.apiKey);
+});
