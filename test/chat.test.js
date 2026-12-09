@@ -51,5 +51,5 @@ test('gemini is the default provider and model can be overridden', () => {
 });
 
 test('custom persona from env replaces the default', () => {
-  assert.match(getSystemPrompt({ AVA_SYSTEM_PROMPT: 'تو یک شاعر هستی' }), /^تو یک شاعر هستی/);
+  assert.match(getSystemPrompt({ AMY_SYSTEM_PROMPT: 'تو یک شاعر هستی' }), /^تو یک شاعر هستی/);
 });

@@ -37,7 +37,7 @@
 | متغیر | کار |
 |---|---|
 | `AI_MODEL` | مدل دلخواه. پیش‌فرض Gemini: `gemini-flash-latest`، پیش‌فرض Groq: `llama-3.3-70b-versatile` |
-| `AVA_SYSTEM_PROMPT` | شخصیت دلخواه Amy (جایگزین متن پیش‌فرض در `lib/persona.js`) |
+| `AMY_SYSTEM_PROMPT` | شخصیت دلخواه Amy (جایگزین متن پیش‌فرض در `lib/persona.js`) |
 | `AI_BASE_URL` | آدرس هر سرویس سازگار با OpenAI (برای مدل‌های دیگر) |
 
 ارائه‌دهنده‌های آماده: `gemini`، `groq`، `openrouter`، `openai`. بعد از تغییر متغیرها در Vercel، از تب Deployments یک **Redeploy** بزنید.
