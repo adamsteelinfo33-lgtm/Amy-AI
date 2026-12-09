@@ -53,10 +53,24 @@
     .msg code { background: var(--accent-soft); padding: 1px 5px; border-radius: 5px; direction: ltr; unicode-bidi: embed; }
     .msg pre { background: #111; color: #eee; padding: 10px; border-radius: 8px; overflow-x: auto; direction: ltr; text-align: left; }
     .msg pre code { background: none; padding: 0; }
+    .msg pre { margin: 0; border-radius: 0; }
+    .msg pre code.hljs { padding: 0; background: transparent; }
+    .msg:has(.code-block) { max-width: 95%; }
+    .code-block { margin: 8px 0; border-radius: 10px; overflow: hidden; background: #0d1117; direction: ltr; text-align: left; }
+    .code-bar { display: flex; align-items: center; gap: 6px; padding: 4px 8px; background: #161b22; color: #c9d1d9; font-size: 12px; }
+    .code-bar .code-lang { flex: 1; font-family: ui-monospace, monospace; opacity: .8; }
+    .code-bar button { border: 1px solid #30363d; background: #21262d; color: #c9d1d9; border-radius: 6px; padding: 2px 8px; font-size: 12px; }
+    .code-bar button:disabled { opacity: .6; }
+    .code-block pre { padding: 10px 12px; background: #0d1117; color: #e6edf3; }
+    .code-output { display: none; border-top: 1px solid #30363d; padding: 8px 12px; font-family: ui-monospace, monospace; font-size: 13px; color: #e6edf3; white-space: pre-wrap; max-height: 300px; overflow: auto; }
+    .code-output .err { color: #ff7b72; }
+    .code-output .muted { color: #8b949e; }
+    .code-output.preview { padding: 0; background: #fff; max-height: none; }
+    .code-output iframe { width: 100%; height: 320px; border: 0; background: #fff; display: block; }
     .msg ul, .msg ol { margin: 4px 0; padding-inline-start: 20px; }
     html[dir=ltr] .msg.user { align-self: flex-end; }
     html[dir=ltr] .msg.assistant { align-self: flex-start; }
-    #langSelect { border: 1px solid var(--border); background: transparent; color: var(--text); border-radius: 10px; padding: 6px 6px; font-family: inherit; font-size: 14px; }
+    #langSelect { max-width: 170px; border: 1px solid var(--border); background: transparent; color: var(--text); border-radius: 10px; padding: 6px 6px; font-family: inherit; font-size: 14px; }
     #langSelect option { color: #000; }
     @media (max-width: 560px) {
       header { gap: 6px; padding: 8px 10px; }
@@ -178,6 +192,7 @@
   <div class="toast" id="toast"></div>
 
   <script src="/i18n.js"></script>
+  <script src="/code-tools.js"></script>
   <script>
   (() => {
     const $ = (id) => document.getElementById(id);
@@ -185,7 +200,7 @@
     const LANGS = window.AMY_LANGS;               // زبان‌هایی که ترجمه‌ی دستی دارند
     const ALL = new Set([...Object.keys(LANGS), ...window.AMY_ALL_LANGS]); // همه‌ی زبان‌های دنیا
     const RTL = new Set(window.AMY_RTL);
-    const UI_CACHE = 'amy.ui.v1.';                 // ترجمه‌های خودکار رابط، به تفکیک زبان
+    const UI_CACHE = 'amy.ui.v2.';                 // ترجمه‌های خودکار رابط، به تفکیک زبان
     // اسم زبان به خط خودش (اگر مرورگر داده‌اش را دارد) و به انگلیسی
     const englishName = (code) => {
       try { return new Intl.DisplayNames(['en'], { type: 'language', fallback: 'none' }).of(code) || window.AMY_EXTRA_NAMES[code] || null; } catch { return window.AMY_EXTRA_NAMES[code] || null; }
@@ -241,8 +256,9 @@
     }
     function renderMarkdown(text) {
       const blocks = [];
-      let s = escapeHtml(text).replace(/```[a-zA-Z0-9]*\n?([\s\S]*?)```/g, (_, code) => {
-        blocks.push(`<pre><code>${code}</code></pre>`); return `\u0000${blocks.length - 1}\u0000`;
+      // بلوک‌های کد (حتی نیمه‌کاره در حین تایپ) با نام زبانشان
+      let s = escapeHtml(text).replace(/```([^\s`]*)[^\n]*\n?([\s\S]*?)(?:```|$)/g, (_, lang, code) => {
+        blocks.push(`<pre dir="ltr" data-lang="${lang}"><code>${code.replace(/\n$/, '')}</code></pre>`); return `\u0000${blocks.length - 1}\u0000`;
       });
       s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>')
            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -279,6 +295,7 @@
     function setBubble(el, role, text, { typing = false } = {}) {
       if (role === 'assistant') {
         el.innerHTML = renderMarkdown(visibleText(text)) || '&nbsp;';
+        if (!typing) window.AmyCode?.enhance(el, t);
         if (!typing && canSpeak()) {
           const b = document.createElement('button');
           b.className = 'speak'; b.textContent = t('speak');

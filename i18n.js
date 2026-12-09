@@ -6,6 +6,7 @@ window.AMY_LANGS = {
   fa: {
     name: 'فارسی', english: 'Persian', speech: 'fa-IR', dir: 'rtl',
     t: {
+      code_copy: 'کپی', code_copied: 'کپی شد ✓', code_download: 'دانلود', code_run: '▶ اجرا', code_running: 'در حال اجرا…', code_loading_py: 'در حال آماده کردن پایتون (بار اول چند ثانیه طول می‌کشد)…', code_output: 'خروجی', code_no_output: '(بدون خروجی)', code_timeout: 'اجرا خیلی طول کشید و متوقف شد.', code_preview: '▶ پیش‌نمایش',
       status_idle: 'دستیار هوشمند شما', status_thinking: 'در حال فکر کردن…', status_listening: 'دارم گوش می‌دهم…',
       voice_off: '🔈 صدا', voice_on: '🔊 صدا روشن', voice_title: 'جواب صوتی', memory_btn: '🧠 حافظه', new_btn: '＋ جدید', video_btn: '🎬 ویدئو',
       mic_title: 'حرف بزنید', send_title: 'ارسال', placeholder: 'به Amy پیام بدهید…', language: 'زبان',
@@ -28,6 +29,7 @@ window.AMY_LANGS = {
   en: {
     name: 'English', english: 'English', speech: 'en-US', dir: 'ltr',
     t: {
+      code_copy: 'Copy', code_copied: 'Copied ✓', code_download: 'Download', code_run: '▶ Run', code_running: 'Running…', code_loading_py: 'Loading Python (first time takes a few seconds)…', code_output: 'Output', code_no_output: '(no output)', code_timeout: 'Execution took too long and was stopped.', code_preview: '▶ Preview',
       status_idle: 'Your smart assistant', status_thinking: 'Thinking…', status_listening: 'Listening…',
       voice_off: '🔈 Voice', voice_on: '🔊 Voice on', voice_title: 'Spoken replies', memory_btn: '🧠 Memory', new_btn: '＋ New', video_btn: '🎬 Video',
       mic_title: 'Speak', send_title: 'Send', placeholder: 'Message Amy…', language: 'Language',
@@ -50,6 +52,7 @@ window.AMY_LANGS = {
   de: {
     name: 'Deutsch', english: 'German', speech: 'de-DE', dir: 'ltr',
     t: {
+      code_copy: 'Kopieren', code_copied: 'Kopiert ✓', code_download: 'Herunterladen', code_run: '▶ Ausführen', code_running: 'Läuft…', code_loading_py: 'Python wird geladen (beim ersten Mal einige Sekunden)…', code_output: 'Ausgabe', code_no_output: '(keine Ausgabe)', code_timeout: 'Die Ausführung dauerte zu lange und wurde gestoppt.', code_preview: '▶ Vorschau',
       status_idle: 'Deine smarte Assistentin', status_thinking: 'Denke nach…', status_listening: 'Ich höre zu…',
       voice_off: '🔈 Stimme', voice_on: '🔊 Stimme an', voice_title: 'Gesprochene Antworten', memory_btn: '🧠 Gedächtnis', new_btn: '＋ Neu', video_btn: '🎬 Video',
       mic_title: 'Sprechen', send_title: 'Senden', placeholder: 'Nachricht an Amy…', language: 'Sprache',
@@ -72,6 +75,7 @@ window.AMY_LANGS = {
   ar: {
     name: 'العربية', english: 'Arabic', speech: 'ar-SA', dir: 'rtl',
     t: {
+      code_copy: 'نسخ', code_copied: 'تم النسخ ✓', code_download: 'تنزيل', code_run: '▶ تشغيل', code_running: 'جارٍ التشغيل…', code_loading_py: 'جارٍ تحميل بايثون (تستغرق المرة الأولى بضع ثوانٍ)…', code_output: 'المخرجات', code_no_output: '(لا توجد مخرجات)', code_timeout: 'استغرق التشغيل وقتاً طويلاً فتم إيقافه.', code_preview: '▶ معاينة',
       status_idle: 'مساعدتك الذكية', status_thinking: 'أفكر…', status_listening: 'أستمع إليك…',
       voice_off: '🔈 الصوت', voice_on: '🔊 الصوت مفعّل', voice_title: 'ردود صوتية', memory_btn: '🧠 الذاكرة', new_btn: '＋ جديد', video_btn: '🎬 فيديو',
       mic_title: 'تحدّث', send_title: 'إرسال', placeholder: 'اكتب رسالة إلى Amy…', language: 'اللغة',
@@ -94,6 +98,7 @@ window.AMY_LANGS = {
   tr: {
     name: 'Türkçe', english: 'Turkish', speech: 'tr-TR', dir: 'ltr',
     t: {
+      code_copy: 'Kopyala', code_copied: 'Kopyalandı ✓', code_download: 'İndir', code_run: '▶ Çalıştır', code_running: 'Çalışıyor…', code_loading_py: 'Python yükleniyor (ilk seferde birkaç saniye sürer)…', code_output: 'Çıktı', code_no_output: '(çıktı yok)', code_timeout: 'Çalıştırma çok uzun sürdü ve durduruldu.', code_preview: '▶ Önizleme',
       status_idle: 'Akıllı asistanın', status_thinking: 'Düşünüyorum…', status_listening: 'Dinliyorum…',
       voice_off: '🔈 Ses', voice_on: '🔊 Ses açık', voice_title: 'Sesli yanıtlar', memory_btn: '🧠 Hafıza', new_btn: '＋ Yeni', video_btn: '🎬 Video',
       mic_title: 'Konuş', send_title: 'Gönder', placeholder: 'Amy’ye mesaj yaz…', language: 'Dil',
@@ -116,6 +121,7 @@ window.AMY_LANGS = {
   fr: {
     name: 'Français', english: 'French', speech: 'fr-FR', dir: 'ltr',
     t: {
+      code_copy: 'Copier', code_copied: 'Copié ✓', code_download: 'Télécharger', code_run: '▶ Exécuter', code_running: 'Exécution…', code_loading_py: 'Chargement de Python (quelques secondes la première fois)…', code_output: 'Sortie', code_no_output: '(aucune sortie)', code_timeout: 'L’exécution a pris trop de temps et a été arrêtée.', code_preview: '▶ Aperçu',
       status_idle: 'Ton assistante intelligente', status_thinking: 'Je réfléchis…', status_listening: 'Je t’écoute…',
       voice_off: '🔈 Voix', voice_on: '🔊 Voix activée', voice_title: 'Réponses vocales', memory_btn: '🧠 Mémoire', new_btn: '＋ Nouveau', video_btn: '🎬 Vidéo',
       mic_title: 'Parler', send_title: 'Envoyer', placeholder: 'Écris à Amy…', language: 'Langue',
@@ -138,6 +144,7 @@ window.AMY_LANGS = {
   es: {
     name: 'Español', english: 'Spanish', speech: 'es-ES', dir: 'ltr',
     t: {
+      code_copy: 'Copiar', code_copied: 'Copiado ✓', code_download: 'Descargar', code_run: '▶ Ejecutar', code_running: 'Ejecutando…', code_loading_py: 'Cargando Python (la primera vez tarda unos segundos)…', code_output: 'Salida', code_no_output: '(sin salida)', code_timeout: 'La ejecución tardó demasiado y se detuvo.', code_preview: '▶ Vista previa',
       status_idle: 'Tu asistente inteligente', status_thinking: 'Pensando…', status_listening: 'Te escucho…',
       voice_off: '🔈 Voz', voice_on: '🔊 Voz activada', voice_title: 'Respuestas habladas', memory_btn: '🧠 Memoria', new_btn: '＋ Nuevo', video_btn: '🎬 Vídeo',
       mic_title: 'Hablar', send_title: 'Enviar', placeholder: 'Escribe a Amy…', language: 'Idioma',
@@ -160,6 +167,7 @@ window.AMY_LANGS = {
   it: {
     name: 'Italiano', english: 'Italian', speech: 'it-IT', dir: 'ltr',
     t: {
+      code_copy: 'Copia', code_copied: 'Copiato ✓', code_download: 'Scarica', code_run: '▶ Esegui', code_running: 'In esecuzione…', code_loading_py: 'Caricamento di Python (la prima volta richiede qualche secondo)…', code_output: 'Output', code_no_output: '(nessun output)', code_timeout: 'L’esecuzione è durata troppo ed è stata interrotta.', code_preview: '▶ Anteprima',
       status_idle: 'La tua assistente intelligente', status_thinking: 'Sto pensando…', status_listening: 'Ti ascolto…',
       voice_off: '🔈 Voce', voice_on: '🔊 Voce attiva', voice_title: 'Risposte vocali', memory_btn: '🧠 Memoria', new_btn: '＋ Nuova', video_btn: '🎬 Video',
       mic_title: 'Parla', send_title: 'Invia', placeholder: 'Scrivi ad Amy…', language: 'Lingua',
@@ -182,6 +190,7 @@ window.AMY_LANGS = {
   ru: {
     name: 'Русский', english: 'Russian', speech: 'ru-RU', dir: 'ltr',
     t: {
+      code_copy: 'Копировать', code_copied: 'Скопировано ✓', code_download: 'Скачать', code_run: '▶ Запустить', code_running: 'Выполняется…', code_loading_py: 'Загрузка Python (в первый раз занимает несколько секунд)…', code_output: 'Вывод', code_no_output: '(нет вывода)', code_timeout: 'Выполнение заняло слишком много времени и было остановлено.', code_preview: '▶ Просмотр',
       status_idle: 'Твоя умная помощница', status_thinking: 'Думаю…', status_listening: 'Слушаю…',
       voice_off: '🔈 Голос', voice_on: '🔊 Голос вкл.', voice_title: 'Голосовые ответы', memory_btn: '🧠 Память', new_btn: '＋ Новый', video_btn: '🎬 Видео',
       mic_title: 'Говорить', send_title: 'Отправить', placeholder: 'Напиши Amy…', language: 'Язык',
@@ -204,6 +213,7 @@ window.AMY_LANGS = {
   zh: {
     name: '中文', english: 'Chinese (Simplified)', speech: 'zh-CN', dir: 'ltr',
     t: {
+      code_copy: '复制', code_copied: '已复制 ✓', code_download: '下载', code_run: '▶ 运行', code_running: '运行中…', code_loading_py: '正在加载 Python（首次需要几秒钟）…', code_output: '输出', code_no_output: '（无输出）', code_timeout: '运行时间过长，已停止。', code_preview: '▶ 预览',
       status_idle: '你的智能助手', status_thinking: '思考中…', status_listening: '正在聆听…',
       voice_off: '🔈 语音', voice_on: '🔊 语音已开', voice_title: '语音回复', memory_btn: '🧠 记忆', new_btn: '＋ 新对话', video_btn: '🎬 视频',
       mic_title: '说话', send_title: '发送', placeholder: '给 Amy 发消息…', language: '语言',

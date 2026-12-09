@@ -25,9 +25,9 @@ createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
       return res.end(await readFile(new URL('./video/index.html', import.meta.url)));
     }
-    if (req.url === '/i18n.js') {
+    if (req.url === '/i18n.js' || req.url === '/code-tools.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
-      return res.end(await readFile(new URL('./i18n.js', import.meta.url)));
+      return res.end(await readFile(new URL('.' + req.url, import.meta.url)));
     }
     if (req.url === '/' || req.url === '/index.html') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
