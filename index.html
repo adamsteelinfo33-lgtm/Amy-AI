@@ -53,7 +53,17 @@
     .msg code { background: var(--accent-soft); padding: 1px 5px; border-radius: 5px; direction: ltr; unicode-bidi: embed; }
     .msg pre { background: #111; color: #eee; padding: 10px; border-radius: 8px; overflow-x: auto; direction: ltr; text-align: left; }
     .msg pre code { background: none; padding: 0; }
-    .msg ul, .msg ol { margin: 4px 0; padding-right: 20px; }
+    .msg ul, .msg ol { margin: 4px 0; padding-inline-start: 20px; }
+    html[dir=ltr] .msg.user { align-self: flex-end; }
+    html[dir=ltr] .msg.assistant { align-self: flex-start; }
+    #langSelect { border: 1px solid var(--border); background: transparent; color: var(--text); border-radius: 10px; padding: 6px 6px; font-family: inherit; font-size: 14px; }
+    #langSelect option { color: #000; }
+    @media (max-width: 560px) {
+      header { gap: 6px; padding: 8px 10px; }
+      body > header .sub, body > header .lbl { display: none; }
+      header .icon-btn { padding: 6px 9px; font-size: 16px; }
+      #langSelect { max-width: 96px; }
+    }
     .msg .speak { border: none; background: none; color: var(--muted); font-size: 13px; padding: 0; margin-top: 4px; }
     .typing::after { content: '▍'; animation: blink 1s infinite; }
     @keyframes blink { 50% { opacity: 0; } }
@@ -121,44 +131,45 @@
     <div class="logo">A</div>
     <div>
       <h1>Amy AI</h1>
-      <div class="sub" id="status">دستیار هوشمند شما</div>
+      <div class="sub" id="status"></div>
     </div>
     <div class="spacer"></div>
-    <a class="icon-btn" href="/video/" title="ادیتور ویدئو آمی" style="text-decoration:none;display:inline-flex;align-items:center">🎬 ویدئو</a>
-    <button class="icon-btn" id="voiceToggle" title="جواب صوتی">🔈 صدا</button>
-    <button class="icon-btn" id="memoryBtn" title="حافظه‌ی Amy">🧠 حافظه</button>
-    <button class="icon-btn" id="newChat" title="گفتگوی جدید">＋ جدید</button>
+    <a class="icon-btn" href="/video/" data-i18n="video_btn" style="text-decoration:none;display:inline-flex;align-items:center"></a>
+    <select id="langSelect" aria-label="Language"></select>
+    <button class="icon-btn" id="voiceToggle"></button>
+    <button class="icon-btn" id="memoryBtn" data-i18n="memory_btn"></button>
+    <button class="icon-btn" id="newChat" data-i18n="new_btn"></button>
   </header>
 
   <main id="main"><div class="wrap" id="messages"></div></main>
 
   <footer>
     <form id="form">
-      <button type="button" class="round" id="mic" title="حرف بزنید">🎤</button>
-      <textarea id="input" rows="1" placeholder="به Amy پیام بدهید…" autocomplete="off"></textarea>
-      <button type="submit" class="round" id="send" title="ارسال">➤</button>
+      <button type="button" class="round" id="mic" data-i18n-title="mic_title">🎤</button>
+      <textarea id="input" rows="1" dir="auto" data-i18n-ph="placeholder" autocomplete="off"></textarea>
+      <button type="submit" class="round" id="send" data-i18n-title="send_title">➤</button>
     </form>
   </footer>
 
   <div class="drawer-bg" id="drawerBg"></div>
-  <aside class="drawer" id="drawer" aria-label="حافظه‌ی Amy">
+  <aside class="drawer" id="drawer">
     <header>
-      <h1>🧠 حافظه‌ی Amy</h1>
-      <button class="icon-btn" id="closeDrawer">بستن</button>
+      <h1 data-i18n="drawer_title"></h1>
+      <button class="icon-btn" id="closeDrawer" data-i18n="close"></button>
     </header>
     <div class="body">
-      <p class="hint">Amy از گفتگوها یاد می‌گیرد و این‌ها را به خاطر می‌سپارد. می‌توانید هر مورد را پاک کنید یا خودتان اضافه کنید.</p>
-      <h3>قانون‌هایی که Amy برای خودش گذاشته</h3>
-      <p class="hint">مثلاً وقتی می‌گویید «از این به بعد کوتاه‌تر جواب بده».</p>
+      <p class="hint" data-i18n="mem_intro"></p>
+      <h3 data-i18n="rules_h"></h3>
+      <p class="hint" data-i18n="rules_hint"></p>
       <ul class="mem-list" id="rulesList"></ul>
-      <div class="add-row"><input id="ruleInput" placeholder="قانون جدید…" /><button class="icon-btn" id="addRule">افزودن</button></div>
-      <h3>چیزهایی که درباره‌ی شما می‌داند</h3>
+      <div class="add-row"><input id="ruleInput" dir="auto" data-i18n-ph="rule_ph" /><button class="icon-btn" id="addRule" data-i18n="add"></button></div>
+      <h3 data-i18n="facts_h"></h3>
       <ul class="mem-list" id="factsList"></ul>
-      <div class="add-row"><input id="factInput" placeholder="مثلاً: من عاشق کتاب خواندنم" /><button class="icon-btn" id="addFact">افزودن</button></div>
+      <div class="add-row"><input id="factInput" dir="auto" data-i18n-ph="fact_ph" /><button class="icon-btn" id="addFact" data-i18n="add"></button></div>
       <div class="tools">
-        <button class="icon-btn" id="exportMem">دانلود پشتیبان</button>
-        <button class="icon-btn" id="importMem">بارگذاری پشتیبان</button>
-        <button class="icon-btn danger" id="clearMem">پاک کردن کل حافظه</button>
+        <button class="icon-btn" id="exportMem" data-i18n="export"></button>
+        <button class="icon-btn" id="importMem" data-i18n="import"></button>
+        <button class="icon-btn danger" id="clearMem" data-i18n="clear"></button>
         <input type="file" id="importFile" accept="application/json" hidden />
       </div>
     </div>
@@ -166,10 +177,24 @@
 
   <div class="toast" id="toast"></div>
 
+  <script src="/i18n.js"></script>
   <script>
   (() => {
     const $ = (id) => document.getElementById(id);
-    const KEYS = { chat: 'amy.chat', memory: 'amy.memory', voice: 'amy.voice' };
+    const KEYS = { chat: 'amy.chat', memory: 'amy.memory', voice: 'amy.voice', lang: 'amy.lang' };
+    const LANGS = window.AMY_LANGS;
+    const pickInitialLang = () => {
+      const saved = localStorage.getItem(KEYS.lang);
+      if (saved && LANGS[saved]) return saved;
+      const nav = (navigator.language || 'fa').slice(0, 2).toLowerCase();
+      return LANGS[nav] ? nav : 'fa';
+    };
+    let lang = pickInitialLang();
+    const L = () => LANGS[lang];
+    const t = (key, n) => {
+      const v = L().t[key] ?? LANGS.en.t[key] ?? key;
+      return n === undefined ? v : v.replace('{n}', Number(n).toLocaleString(lang));
+    };
     const MARKER = /\[\[\s*(یادم-بماند|قانون-جدید|فراموش-کن)\s*:\s*([\s\S]*?)\]\]/g;
 
     const load = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } };
@@ -216,6 +241,7 @@
       $('messages').querySelector('.empty')?.remove();
       const el = document.createElement('div');
       el.className = `msg ${role}`;
+      el.dir = 'auto';
       setBubble(el, role, text, opts);
       $('messages').appendChild(el);
       scrollDown();
@@ -226,7 +252,7 @@
         el.innerHTML = renderMarkdown(visibleText(text)) || '&nbsp;';
         if (!typing && canSpeak()) {
           const b = document.createElement('button');
-          b.className = 'speak'; b.textContent = '🔊 بخوان';
+          b.className = 'speak'; b.textContent = t('speak');
           b.onclick = () => speak(visibleText(text));
           el.appendChild(b);
         }
@@ -241,13 +267,9 @@
       $('messages').innerHTML = `
         <div class="empty">
           <div class="logo">A</div>
-          <h2>سلام! من Amy هستم.</h2>
-          <div>هر چیزی خواستی بپرس یا روی 🎤 بزن و با من حرف بزن.</div>
-          <div class="suggestions">
-            <button>خودت رو معرفی کن</button>
-            <button>یه برنامه‌ی روزانه برام بچین</button>
-            <button>یه ایده‌ی جالب بهم بده</button>
-          </div>
+          <h2>${escapeHtml(t('empty_h'))}</h2>
+          <div>${escapeHtml(t('empty_sub'))}</div>
+          <div class="suggestions">${t('sugg').map((s) => `<button>${escapeHtml(s)}</button>`).join('')}</div>
         </div>`;
       $('messages').querySelectorAll('.suggestions button').forEach((b) => (b.onclick = () => send(b.textContent)));
     }
@@ -272,14 +294,14 @@
           const before = memory.facts.length + memory.rules.length;
           const keep = (x) => !x.includes(item) && !item.includes(x);
           memory.facts = memory.facts.filter(keep); memory.rules = memory.rules.filter(keep);
-          if (memory.facts.length + memory.rules.length < before) toast('Amy یک مورد را فراموش کرد');
+          if (memory.facts.length + memory.rules.length < before) toast(t('forgot'));
           continue;
         }
         const list = kind === 'قانون-جدید' ? memory.rules : memory.facts;
         if (!list.includes(item)) { list.push(item); learned++; }
         if (list.length > 60) list.shift();
       }
-      if (learned) toast(`✨ Amy ${learned === 1 ? 'چیز جدیدی' : learned.toLocaleString('fa') + ' چیز جدید'} یاد گرفت`);
+      if (learned) toast(t('learned', learned));
       save(KEYS.memory, memory);
       renderMemory();
     }
@@ -287,11 +309,11 @@
     function renderMemory() {
       const fill = (ul, items, kind) => {
         ul.innerHTML = '';
-        if (!items.length) { ul.innerHTML = '<li class="none">هنوز چیزی نیست</li>'; return; }
+        if (!items.length) { ul.innerHTML = `<li class="none">${escapeHtml(t('none'))}</li>`; return; }
         items.forEach((text, i) => {
           const li = document.createElement('li');
-          const span = document.createElement('span'); span.textContent = text;
-          const del = document.createElement('button'); del.textContent = '✕'; del.title = 'پاک کردن';
+          const span = document.createElement('span'); span.textContent = text; span.dir = 'auto';
+          const del = document.createElement('button'); del.textContent = '✕'; del.title = t('del');
           del.onclick = () => { memory[kind].splice(i, 1); save(KEYS.memory, memory); renderMemory(); };
           li.append(span, del); ul.appendChild(li);
         });
@@ -309,7 +331,7 @@
     async function send(text, { fromVoice = false } = {}) {
       text = text.trim();
       if (!text || busy) return;
-      busy = true; $('send').disabled = true; $('status').textContent = 'در حال فکر کردن…';
+      busy = true; $('send').disabled = true; $('status').textContent = t('status_thinking');
       stopSpeaking();
       chat.push({ role: 'user', content: text });
       addBubble('user', text);
@@ -319,11 +341,11 @@
         const res = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ messages: chat.slice(-30), memory }),
+          body: JSON.stringify({ messages: chat.slice(-30), memory, lang }),
         });
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
-          throw new Error(err.error || `خطای سرور (${res.status})`);
+          throw new Error(err.error || `${t('server_error')} (${res.status})`);
         }
         const reader = res.body.getReader(); const dec = new TextDecoder();
         while (true) {
@@ -332,7 +354,7 @@
           answer += dec.decode(value, { stream: true });
           setBubble(bubble, 'assistant', answer, { typing: true }); scrollDown();
         }
-        if (!answer.trim()) throw new Error('جوابی دریافت نشد. دوباره امتحان کنید.');
+        if (!answer.trim()) throw new Error(t('empty_reply'));
         setBubble(bubble, 'assistant', answer);
         applyMarkers(answer);
         chat.push({ role: 'assistant', content: visibleText(answer) });
@@ -343,7 +365,7 @@
         chat.pop();
         addBubble('error', '⚠️ ' + e.message);
       } finally {
-        busy = false; $('send').disabled = false; $('status').textContent = 'دستیار هوشمند شما';
+        busy = false; $('send').disabled = false; $('status').textContent = t('status_idle');
         $('input').focus();
       }
     }
@@ -352,10 +374,10 @@
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recog = null, listening = false;
     function startListening() {
-      if (!Recognition) { toast('مرورگر شما تشخیص گفتار ندارد؛ Chrome یا Edge را امتحان کنید.'); return; }
+      if (!Recognition) { toast(t('no_stt')); return; }
       stopSpeaking();
       recog = new Recognition();
-      recog.lang = 'fa-IR'; recog.interimResults = true; recog.continuous = false;
+      recog.lang = L().speech; recog.interimResults = true; recog.continuous = false;
       let finalText = '';
       recog.onresult = (e) => {
         let interim = '';
@@ -366,45 +388,57 @@
         $('input').value = finalText + interim;
       };
       recog.onerror = (e) => {
-        if (e.error === 'not-allowed') toast('اجازه‌ی میکروفون داده نشد.');
-        else if (e.error !== 'no-speech' && e.error !== 'aborted') toast('خطا در تشخیص گفتار: ' + e.error);
+        if (e.error === 'not-allowed') toast(t('mic_denied'));
+        else if (e.error !== 'no-speech' && e.error !== 'aborted') toast(t('stt_error') + ' ' + e.error);
       };
       recog.onend = () => {
-        listening = false; $('mic').classList.remove('listening'); $('status').textContent = 'دستیار هوشمند شما';
+        listening = false; $('mic').classList.remove('listening'); $('status').textContent = t('status_idle');
         if (finalText.trim()) { $('input').value = ''; send(finalText, { fromVoice: true }); }
       };
       recog.start(); listening = true;
-      $('mic').classList.add('listening'); $('status').textContent = 'دارم گوش می‌دهم…';
+      $('mic').classList.add('listening'); $('status').textContent = t('status_listening');
     }
     function stopListening() { recog?.stop(); }
 
     // ---------- صدا: متن به گفتار ----------
-    let faVoice = null;
+    let faVoice = null; // صدای زبان انتخاب‌شده
     function pickVoice() {
       const voices = speechSynthesis.getVoices();
-      faVoice = voices.find((v) => /^fa/i.test(v.lang)) || voices.find((v) => /persian|farsi/i.test(v.name)) || null;
+      const full = L().speech.toLowerCase(), short = lang;
+      faVoice = voices.find((v) => v.lang.toLowerCase().replace('_', '-') === full)
+        || voices.find((v) => v.lang.toLowerCase().startsWith(short))
+        || (short === 'fa' ? voices.find((v) => /persian|farsi/i.test(v.name)) : null) || null;
     }
     if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
     function canSpeak() { return 'speechSynthesis' in window; }
     function speak(text, { thenListen = false } = {}) {
       if (!canSpeak() || !text) return;
-      if (!faVoice) { toast('صدای فارسی روی این دستگاه نصب نیست؛ راهنما در README.'); }
+      if (!faVoice) { pickVoice(); if (!faVoice) toast(t('no_voice')); }
       stopSpeaking();
       const clean = text.replace(/```[\s\S]*?```/g, ' ').replace(/[*`#>]/g, '');
       // متن‌های بلند را تکه‌تکه می‌خوانیم تا بعضی مرورگرها وسط کار قطع نکنند
-      const parts = clean.match(/[^.!?؟\n]+[.!?؟\n]*/g) || [clean];
+      const parts = clean.match(/[^.!?؟。！？\n]+[.!?؟。！？\n]*/g) || [clean];
       parts.forEach((p, i) => {
         const u = new SpeechSynthesisUtterance(p.trim());
-        u.lang = 'fa-IR'; if (faVoice) u.voice = faVoice; u.rate = 1;
+        u.lang = L().speech; if (faVoice) u.voice = faVoice; u.rate = 1;
         if (i === parts.length - 1 && thenListen) u.onend = () => setTimeout(startListening, 300);
         speechSynthesis.speak(u);
       });
     }
     function stopSpeaking() { if (canSpeak()) speechSynthesis.cancel(); }
 
+    // «🧠 حافظه» → آیکون + برچسب، تا روی موبایل فقط آیکون نمایش داده شود
+    function setBtn(el, text) {
+      const i = text.indexOf(' ');
+      el.innerHTML = '';
+      const ic = document.createElement('span'); ic.textContent = i > 0 ? text.slice(0, i) : text;
+      const lb = document.createElement('span'); lb.className = 'lbl'; lb.textContent = i > 0 ? text.slice(i) : '';
+      el.append(ic, lb);
+    }
     function renderVoiceToggle() {
       $('voiceToggle').classList.toggle('on', voiceOn);
-      $('voiceToggle').textContent = voiceOn ? '🔊 صدا روشن' : '🔈 صدا';
+      setBtn($('voiceToggle'), voiceOn ? t('voice_on') : t('voice_off'));
+      $('voiceToggle').title = t('voice_title');
     }
 
     // ---------- رویدادها ----------
@@ -417,10 +451,10 @@
       e.preventDefault(); const t = input.value; input.value = ''; input.style.height = 'auto'; send(t);
     });
     $('mic').onclick = () => (listening ? stopListening() : startListening());
-    if (!Recognition) $('mic').title = 'تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود (Chrome یا Edge را امتحان کنید)';
+    
     $('voiceToggle').onclick = () => {
       voiceOn = !voiceOn; save(KEYS.voice, voiceOn); renderVoiceToggle();
-      if (!voiceOn) stopSpeaking(); else toast('Amy جواب‌ها را بلند می‌خواند');
+      if (!voiceOn) stopSpeaking(); else toast(t('voice_enabled'));
     };
     $('newChat').onclick = () => { stopSpeaking(); chat = []; save(KEYS.chat, chat); renderChat(); };
     const openDrawer = (open) => { $('drawer').classList.toggle('open', open); $('drawerBg').classList.toggle('open', open); };
@@ -431,7 +465,7 @@
     $('ruleInput').onkeydown = (e) => e.key === 'Enter' && addManual('rules', $('ruleInput'));
     $('factInput').onkeydown = (e) => e.key === 'Enter' && addManual('facts', $('factInput'));
     $('clearMem').onclick = () => {
-      if (confirm('کل حافظه‌ی Amy پاک شود؟ این کار برگشت‌پذیر نیست.')) { memory = { facts: [], rules: [] }; save(KEYS.memory, memory); renderMemory(); }
+      if (confirm(t('confirm_clear'))) { memory = { facts: [], rules: [] }; save(KEYS.memory, memory); renderMemory(); }
     };
     $('exportMem').onclick = () => {
       const blob = new Blob([JSON.stringify(memory, null, 2)], { type: 'application/json' });
@@ -442,12 +476,31 @@
       try {
         const data = JSON.parse(await e.target.files[0].text());
         memory = { facts: (data.facts || []).filter((x) => typeof x === 'string'), rules: (data.rules || []).filter((x) => typeof x === 'string') };
-        save(KEYS.memory, memory); renderMemory(); toast('حافظه بارگذاری شد');
-      } catch { toast('فایل پشتیبان نامعتبر است'); }
+        save(KEYS.memory, memory); renderMemory(); toast(t('mem_loaded'));
+      } catch { toast(t('bad_file')); }
       e.target.value = '';
     };
 
-    renderChat(); renderMemory(); renderVoiceToggle(); input.focus();
+    // ---------- زبان ----------
+    function applyLang() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = L().dir;
+      document.querySelectorAll('[data-i18n]').forEach((el) => (el.closest('body > header') ? setBtn(el, t(el.dataset.i18n)) : (el.textContent = t(el.dataset.i18n))));
+      $('memoryBtn').title = t('memory_btn'); $('newChat').title = t('new_btn'); document.querySelector('a[href="/video/"]').title = t('video_btn');
+      document.querySelectorAll('[data-i18n-ph]').forEach((el) => (el.placeholder = t(el.dataset.i18nPh)));
+      document.querySelectorAll('[data-i18n-title]').forEach((el) => (el.title = t(el.dataset.i18nTitle)));
+      $('langSelect').title = t('language');
+      if (!busy && !listening) $('status').textContent = t('status_idle');
+      renderVoiceToggle(); renderMemory();
+      if (!chat.length) renderEmpty();
+      if (canSpeak()) pickVoice();
+    }
+    const sel = $('langSelect');
+    for (const [code, info] of Object.entries(LANGS)) sel.add(new Option(info.name, code));
+    sel.value = lang;
+    sel.onchange = () => { lang = sel.value; localStorage.setItem(KEYS.lang, lang); stopSpeaking(); applyLang(); };
+
+    renderChat(); applyLang(); input.focus();
   })();
   </script>
 </body>

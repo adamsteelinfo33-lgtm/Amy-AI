@@ -59,3 +59,8 @@ test('ollama works without an API key', () => {
   assert.equal(c.baseUrl, 'http://localhost:11434/v1');
   assert.ok(c.apiKey);
 });
+
+test('selected language is passed to the model', () => {
+  assert.match(getSystemPrompt({}, {}, 'de'), /German/);
+  assert.doesNotMatch(getSystemPrompt({}, {}, 'xx'), /زبان انتخاب‌شده‌ی کاربر/);
+});
