@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>آوا</title>
+  <title>Amy AI</title>
   <meta name="theme-color" content="#6d4aff" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -118,14 +118,14 @@
 </head>
 <body>
   <header>
-    <div class="logo">آ</div>
+    <div class="logo">A</div>
     <div>
-      <h1>آوا</h1>
+      <h1>Amy AI</h1>
       <div class="sub" id="status">دستیار هوشمند شما</div>
     </div>
     <div class="spacer"></div>
     <button class="icon-btn" id="voiceToggle" title="جواب صوتی">🔈 صدا</button>
-    <button class="icon-btn" id="memoryBtn" title="حافظه‌ی آوا">🧠 حافظه</button>
+    <button class="icon-btn" id="memoryBtn" title="حافظه‌ی Amy">🧠 حافظه</button>
     <button class="icon-btn" id="newChat" title="گفتگوی جدید">＋ جدید</button>
   </header>
 
@@ -134,20 +134,20 @@
   <footer>
     <form id="form">
       <button type="button" class="round" id="mic" title="حرف بزنید">🎤</button>
-      <textarea id="input" rows="1" placeholder="به آوا پیام بدهید…" autocomplete="off"></textarea>
+      <textarea id="input" rows="1" placeholder="به Amy پیام بدهید…" autocomplete="off"></textarea>
       <button type="submit" class="round" id="send" title="ارسال">➤</button>
     </form>
   </footer>
 
   <div class="drawer-bg" id="drawerBg"></div>
-  <aside class="drawer" id="drawer" aria-label="حافظه‌ی آوا">
+  <aside class="drawer" id="drawer" aria-label="حافظه‌ی Amy">
     <header>
-      <h1>🧠 حافظه‌ی آوا</h1>
+      <h1>🧠 حافظه‌ی Amy</h1>
       <button class="icon-btn" id="closeDrawer">بستن</button>
     </header>
     <div class="body">
-      <p class="hint">آوا از گفتگوها یاد می‌گیرد و این‌ها را به خاطر می‌سپارد. می‌توانید هر مورد را پاک کنید یا خودتان اضافه کنید.</p>
-      <h3>قانون‌هایی که آوا برای خودش گذاشته</h3>
+      <p class="hint">Amy از گفتگوها یاد می‌گیرد و این‌ها را به خاطر می‌سپارد. می‌توانید هر مورد را پاک کنید یا خودتان اضافه کنید.</p>
+      <h3>قانون‌هایی که Amy برای خودش گذاشته</h3>
       <p class="hint">مثلاً وقتی می‌گویید «از این به بعد کوتاه‌تر جواب بده».</p>
       <ul class="mem-list" id="rulesList"></ul>
       <div class="add-row"><input id="ruleInput" placeholder="قانون جدید…" /><button class="icon-btn" id="addRule">افزودن</button></div>
@@ -168,7 +168,7 @@
   <script>
   (() => {
     const $ = (id) => document.getElementById(id);
-    const KEYS = { chat: 'ava.chat', memory: 'ava.memory', voice: 'ava.voice' };
+    const KEYS = { chat: 'amy.chat', memory: 'amy.memory', voice: 'amy.voice' };
     const MARKER = /\[\[\s*(یادم-بماند|قانون-جدید|فراموش-کن)\s*:\s*([\s\S]*?)\]\]/g;
 
     const load = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } };
@@ -239,8 +239,8 @@
     function renderEmpty() {
       $('messages').innerHTML = `
         <div class="empty">
-          <div class="logo">آ</div>
-          <h2>سلام! من آوا هستم.</h2>
+          <div class="logo">A</div>
+          <h2>سلام! من Amy هستم.</h2>
           <div>هر چیزی خواستی بپرس یا روی 🎤 بزن و با من حرف بزن.</div>
           <div class="suggestions">
             <button>خودت رو معرفی کن</button>
@@ -271,14 +271,14 @@
           const before = memory.facts.length + memory.rules.length;
           const keep = (x) => !x.includes(item) && !item.includes(x);
           memory.facts = memory.facts.filter(keep); memory.rules = memory.rules.filter(keep);
-          if (memory.facts.length + memory.rules.length < before) toast('آوا یک مورد را فراموش کرد');
+          if (memory.facts.length + memory.rules.length < before) toast('Amy یک مورد را فراموش کرد');
           continue;
         }
         const list = kind === 'قانون-جدید' ? memory.rules : memory.facts;
         if (!list.includes(item)) { list.push(item); learned++; }
         if (list.length > 60) list.shift();
       }
-      if (learned) toast(`✨ آوا ${learned === 1 ? 'چیز جدیدی' : learned.toLocaleString('fa') + ' چیز جدید'} یاد گرفت`);
+      if (learned) toast(`✨ Amy ${learned === 1 ? 'چیز جدیدی' : learned.toLocaleString('fa') + ' چیز جدید'} یاد گرفت`);
       save(KEYS.memory, memory);
       renderMemory();
     }
@@ -419,7 +419,7 @@
     if (!Recognition) $('mic').title = 'تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود (Chrome یا Edge را امتحان کنید)';
     $('voiceToggle').onclick = () => {
       voiceOn = !voiceOn; save(KEYS.voice, voiceOn); renderVoiceToggle();
-      if (!voiceOn) stopSpeaking(); else toast('آوا جواب‌ها را بلند می‌خواند');
+      if (!voiceOn) stopSpeaking(); else toast('Amy جواب‌ها را بلند می‌خواند');
     };
     $('newChat').onclick = () => { stopSpeaking(); chat = []; save(KEYS.chat, chat); renderChat(); };
     const openDrawer = (open) => { $('drawer').classList.toggle('open', open); $('drawerBg').classList.toggle('open', open); };
@@ -430,11 +430,11 @@
     $('ruleInput').onkeydown = (e) => e.key === 'Enter' && addManual('rules', $('ruleInput'));
     $('factInput').onkeydown = (e) => e.key === 'Enter' && addManual('facts', $('factInput'));
     $('clearMem').onclick = () => {
-      if (confirm('کل حافظه‌ی آوا پاک شود؟ این کار برگشت‌پذیر نیست.')) { memory = { facts: [], rules: [] }; save(KEYS.memory, memory); renderMemory(); }
+      if (confirm('کل حافظه‌ی Amy پاک شود؟ این کار برگشت‌پذیر نیست.')) { memory = { facts: [], rules: [] }; save(KEYS.memory, memory); renderMemory(); }
     };
     $('exportMem').onclick = () => {
       const blob = new Blob([JSON.stringify(memory, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ava-memory.json'; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'amy-memory.json'; a.click();
     };
     $('importMem').onclick = () => $('importFile').click();
     $('importFile').onchange = async (e) => {

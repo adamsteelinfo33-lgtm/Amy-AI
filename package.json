@@ -1,9 +1,9 @@
 {
-  "name": "ava-ai",
+  "name": "amy-ai",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "آوا - دستیار چت هوش مصنوعی فارسی",
+  "description": "Amy - دستیار چت هوش مصنوعی فارسی",
   "scripts": {
     "start": "node server.js",
     "test": "node --test"

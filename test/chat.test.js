@@ -14,10 +14,10 @@ const req = (body) => new Request('http://x/api/chat', { method: 'POST', body: J
 
 test('streams text from an OpenAI-compatible provider', async () => {
   let sent;
-  const fakeFetch = async (url, init) => { sent = { url, body: JSON.parse(init.body), auth: init.headers.authorization }; return sse(['سلام', '، من آوا ', 'هستم']); };
+  const fakeFetch = async (url, init) => { sent = { url, body: JSON.parse(init.body), auth: init.headers.authorization }; return sse(['سلام', '، من Amy ', 'هستم']); };
   const res = await handleChat(req({ messages: [{ role: 'user', content: 'سلام' }], memory: { facts: ['اسم کاربر موسی است'], rules: ['کوتاه جواب بده'] } }), env, fakeFetch);
   assert.equal(res.status, 200);
-  assert.equal(await res.text(), 'سلام، من آوا هستم');
+  assert.equal(await res.text(), 'سلام، من Amy هستم');
   assert.equal(sent.url, 'https://api.groq.com/openai/v1/chat/completions');
   assert.equal(sent.auth, 'Bearer test-key');
   assert.equal(sent.body.model, 'llama-3.3-70b-versatile');

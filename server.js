@@ -30,4 +30,4 @@ createServer(async (req, res) => {
     if (!res.headersSent) res.writeHead(500);
     res.end('خطای سرور');
   }
-}).listen(PORT, () => console.log(`آوا روی http://localhost:${PORT} اجرا شد`));
+}).listen(PORT, () => console.log(`Amy روی http://localhost:${PORT} اجرا شد`));
