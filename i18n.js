@@ -224,3 +224,42 @@ window.AMY_LANGS = {
     },
   },
 };
+
+// ---------- همه‌ی زبان‌های دنیا ----------
+// کدهای ISO 639 (به‌علاوه‌ی چند زبان پرکاربرد سه‌حرفی). اسم بومی هر زبان را مرورگر خودش می‌سازد (Intl.DisplayNames).
+// متن رابط برای زبان‌هایی که بالا ترجمه نشده‌اند، یک بار با هوش مصنوعی ترجمه و در مرورگر ذخیره می‌شود.
+window.AMY_ALL_LANGS = (
+  'aa ab af ak am an ar as av ay az ba be bg bi bm bn bo br bs ca ce ch co cr cs cu cv cy da de dv dz ee el en eo es et eu ' +
+  'fa ff fi fj fo fr fy ga gd gl gn gu gv ha he hi ho hr ht hu hy hz ia id ie ig ii ik io is it iu ja jv ka kg ki kj kk kl km ' +
+  'kn ko kr ks ku kv kw ky la lb lg li ln lo lt lu lv mg mh mi mk ml mn mr ms mt my na nb nd ne ng nl nn no nr nv ny oc oj om ' +
+  'or os pa pi pl ps pt qu rm rn ro ru rw sa sc sd se sg si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti tk tl tn to tr ' +
+  'ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo za zh zu ' +
+  'ckb haw fil ceb hmn yue nds gsw sco ast kab tzm bal luo kam mfe pcm sat mni doi kok mai bho'
+).split(' ');
+
+// خط‌های راست‌به‌چپ
+window.AMY_RTL = ['ar', 'fa', 'he', 'ur', 'ps', 'sd', 'ug', 'yi', 'dv', 'ckb', 'ks', 'bal'];
+
+// کد گفتار مرورگر برای زبان‌هایی که فقط کد دوحرفی کافی نیست
+window.AMY_SPEECH = {
+  en: 'en-US', pt: 'pt-BR', es: 'es-ES', zh: 'zh-CN', yue: 'zh-HK', ar: 'ar-SA', hi: 'hi-IN', bn: 'bn-IN', ur: 'ur-PK',
+  ja: 'ja-JP', ko: 'ko-KR', id: 'id-ID', ms: 'ms-MY', sw: 'sw-KE', nl: 'nl-NL', sv: 'sv-SE', nb: 'nb-NO', no: 'nb-NO',
+  da: 'da-DK', fi: 'fi-FI', pl: 'pl-PL', uk: 'uk-UA', he: 'he-IL', el: 'el-GR', cs: 'cs-CZ', ro: 'ro-RO', hu: 'hu-HU',
+  th: 'th-TH', vi: 'vi-VN', ta: 'ta-IN', te: 'te-IN', ml: 'ml-IN', kn: 'kn-IN', mr: 'mr-IN', gu: 'gu-IN', pa: 'pa-IN',
+  fil: 'fil-PH', tl: 'fil-PH', af: 'af-ZA', zu: 'zu-ZA', am: 'am-ET', ka: 'ka-GE', hy: 'hy-AM', az: 'az-AZ', kk: 'kk-KZ',
+  uz: 'uz-UZ', sr: 'sr-RS', hr: 'hr-HR', bg: 'bg-BG', sk: 'sk-SK', sl: 'sl-SI', lt: 'lt-LT', lv: 'lv-LV', et: 'et-EE',
+  ca: 'ca-ES', eu: 'eu-ES', gl: 'gl-ES', is: 'is-IS', ne: 'ne-NP', si: 'si-LK', km: 'km-KH', lo: 'lo-LA', my: 'my-MM',
+  mn: 'mn-MN', ps: 'ps-AF', so: 'so-SO', jv: 'jv-ID', su: 'su-ID', cy: 'cy-GB', ga: 'ga-IE', mk: 'mk-MK', sq: 'sq-AL', bs: 'bs-BA',
+};
+
+// اسم انگلیسی زبان‌هایی که بعضی مرورگرها اسمشان را نمی‌دانند
+window.AMY_EXTRA_NAMES = {
+  aa: 'Afar', ab: 'Abkhazian', av: 'Avaric', ba: 'Bashkir', bi: 'Bislama', bo: 'Tibetan', ce: 'Chechen', ch: 'Chamorro',
+  cr: 'Cree', cu: 'Church Slavic', cv: 'Chuvash', dz: 'Dzongkha', ff: 'Fula', fj: 'Fijian', gv: 'Manx', ho: 'Hiri Motu',
+  hz: 'Herero', ie: 'Interlingue', ii: 'Sichuan Yi', ik: 'Inupiaq', io: 'Ido', iu: 'Inuktitut', kg: 'Kongo', ki: 'Kikuyu',
+  kj: 'Kuanyama', kl: 'Kalaallisut', kr: 'Kanuri', ks: 'Kashmiri', kv: 'Komi', kw: 'Cornish', li: 'Limburgish', lu: 'Luba-Katanga',
+  mh: 'Marshallese', na: 'Nauru', nd: 'North Ndebele', ng: 'Ndonga', nr: 'South Ndebele', nv: 'Navajo', oj: 'Ojibwa', os: 'Ossetic',
+  pi: 'Pali', rn: 'Rundi', sc: 'Sardinian', se: 'Northern Sami', sg: 'Sango', ss: 'Swati', ty: 'Tahitian', ve: 'Venda',
+  vo: 'Volapük', za: 'Zhuang', nds: 'Low German', gsw: 'Swiss German', sco: 'Scots', kab: 'Kabyle', tzm: 'Central Atlas Tamazight',
+  bal: 'Baluchi', luo: 'Luo', kam: 'Kamba', mfe: 'Morisyen', pcm: 'Nigerian Pidgin', sat: 'Santali',
+};

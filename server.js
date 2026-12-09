@@ -3,19 +3,20 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import { handleChat } from './lib/chat.js';
+import { handleTranslate } from './lib/translate.js';
 
 const PORT = Number(process.env.PORT || 3000);
 
 createServer(async (req, res) => {
   try {
-    if (req.url === '/api/chat') {
+    if (req.url === '/api/chat' || req.url === '/api/translate') {
       const request = new Request(`http://localhost${req.url}`, {
         method: req.method,
         headers: req.headers,
         body: req.method === 'POST' ? Readable.toWeb(req) : undefined,
         duplex: 'half',
       });
-      const response = await handleChat(request);
+      const response = await (req.url === '/api/chat' ? handleChat : handleTranslate)(request);
       res.writeHead(response.status, Object.fromEntries(response.headers));
       if (response.body) for await (const chunk of response.body) res.write(chunk);
       return res.end();

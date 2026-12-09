@@ -182,15 +182,44 @@
   (() => {
     const $ = (id) => document.getElementById(id);
     const KEYS = { chat: 'amy.chat', memory: 'amy.memory', voice: 'amy.voice', lang: 'amy.lang' };
-    const LANGS = window.AMY_LANGS;
+    const LANGS = window.AMY_LANGS;               // زبان‌هایی که ترجمه‌ی دستی دارند
+    const ALL = new Set([...Object.keys(LANGS), ...window.AMY_ALL_LANGS]); // همه‌ی زبان‌های دنیا
+    const RTL = new Set(window.AMY_RTL);
+    const UI_CACHE = 'amy.ui.v1.';                 // ترجمه‌های خودکار رابط، به تفکیک زبان
+    // اسم زبان به خط خودش (اگر مرورگر داده‌اش را دارد) و به انگلیسی
+    const englishName = (code) => {
+      try { return new Intl.DisplayNames(['en'], { type: 'language', fallback: 'none' }).of(code) || window.AMY_EXTRA_NAMES[code] || null; } catch { return window.AMY_EXTRA_NAMES[code] || null; }
+    };
+    const nativeName = (code) => {
+      try {
+        const dn = new Intl.DisplayNames([code], { type: 'language', fallback: 'none' });
+        if (dn.resolvedOptions().locale.split('-')[0] !== code) return englishName(code) || code;
+        const n = dn.of(code) || englishName(code) || code;
+        return n.charAt(0).toLocaleUpperCase(code) + n.slice(1);
+      } catch { return englishName(code) || code; }
+    };
+    const optionLabel = (code) => {
+      const n = nativeName(code), e = englishName(code);
+      return e && n !== e ? `${n} · ${e}` : n;
+    };
+    const dynamic = {};
+    function langInfo(code) {
+      if (LANGS[code]) return LANGS[code];
+      if (!dynamic[code]) {
+        const cached = (() => { try { return JSON.parse(localStorage.getItem(UI_CACHE + code)) || {}; } catch { return {}; } })();
+        dynamic[code] = { name: nativeName(code), speech: window.AMY_SPEECH[code] || code, dir: RTL.has(code) ? 'rtl' : 'ltr', t: cached };
+      }
+      return dynamic[code];
+    }
     const pickInitialLang = () => {
       const saved = localStorage.getItem(KEYS.lang);
-      if (saved && LANGS[saved]) return saved;
-      const nav = (navigator.language || 'fa').slice(0, 2).toLowerCase();
-      return LANGS[nav] ? nav : 'fa';
+      if (saved && ALL.has(saved)) return saved;
+      const full = (navigator.language || 'fa').toLowerCase();
+      const base = full.split('-')[0];
+      return ALL.has(base) ? base : 'fa';
     };
     let lang = pickInitialLang();
-    const L = () => LANGS[lang];
+    const L = () => langInfo(lang);
     const t = (key, n) => {
       const v = L().t[key] ?? LANGS.en.t[key] ?? key;
       return n === undefined ? v : v.replace('{n}', Number(n).toLocaleString(lang));
@@ -428,16 +457,18 @@
     function stopSpeaking() { if (canSpeak()) speechSynthesis.cancel(); }
 
     // «🧠 حافظه» → آیکون + برچسب، تا روی موبایل فقط آیکون نمایش داده شود
-    function setBtn(el, text) {
-      const i = text.indexOf(' ');
+    // آیکون همیشه از متن انگلیسی گرفته می‌شود تا ترجمه‌ی خودکار آن را خراب نکند
+    function setBtn(el, text, key) {
+      const icon = (LANGS.en.t[key] || '').split(' ')[0];
+      const label = text.replace(/^[^\p{L}\p{N}]+\s*/u, '');
       el.innerHTML = '';
-      const ic = document.createElement('span'); ic.textContent = i > 0 ? text.slice(0, i) : text;
-      const lb = document.createElement('span'); lb.className = 'lbl'; lb.textContent = i > 0 ? text.slice(i) : '';
+      const ic = document.createElement('span'); ic.textContent = icon;
+      const lb = document.createElement('span'); lb.className = 'lbl'; lb.textContent = ' ' + label;
       el.append(ic, lb);
     }
     function renderVoiceToggle() {
       $('voiceToggle').classList.toggle('on', voiceOn);
-      setBtn($('voiceToggle'), voiceOn ? t('voice_on') : t('voice_off'));
+      setBtn($('voiceToggle'), voiceOn ? t('voice_on') : t('voice_off'), voiceOn ? 'voice_on' : 'voice_off');
       $('voiceToggle').title = t('voice_title');
     }
 
@@ -485,7 +516,7 @@
     function applyLang() {
       document.documentElement.lang = lang;
       document.documentElement.dir = L().dir;
-      document.querySelectorAll('[data-i18n]').forEach((el) => (el.closest('body > header') ? setBtn(el, t(el.dataset.i18n)) : (el.textContent = t(el.dataset.i18n))));
+      document.querySelectorAll('[data-i18n]').forEach((el) => (el.closest('body > header') ? setBtn(el, t(el.dataset.i18n), el.dataset.i18n) : (el.textContent = t(el.dataset.i18n))));
       $('memoryBtn').title = t('memory_btn'); $('newChat').title = t('new_btn'); document.querySelector('a[href="/video/"]').title = t('video_btn');
       document.querySelectorAll('[data-i18n-ph]').forEach((el) => (el.placeholder = t(el.dataset.i18nPh)));
       document.querySelectorAll('[data-i18n-title]').forEach((el) => (el.title = t(el.dataset.i18nTitle)));
@@ -494,9 +525,40 @@
       renderVoiceToggle(); renderMemory();
       if (!chat.length) renderEmpty();
       if (canSpeak()) pickVoice();
+      translateUi(lang);
     }
+
+    // برای زبانی که ترجمه‌ی دستی ندارد، متن‌های رابط را یک بار با هوش مصنوعی ترجمه و ذخیره می‌کنیم.
+    // تا آماده شود (یا اگر نشد)، رابط انگلیسی نمایش داده می‌شود؛ گفتگو از همان اول به زبان انتخابی است.
+    const translating = new Set();
+    async function translateUi(code) {
+      const info = L();
+      if (LANGS[code] || translating.has(code) || Object.keys(info.t).length) return;
+      translating.add(code);
+      try {
+        const res = await fetch('/api/translate', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ lang: code, strings: LANGS.en.t }),
+        });
+        if (!res.ok) return;
+        const { strings } = await res.json();
+        if (!strings) return;
+        langInfo(code).t = strings;
+        localStorage.setItem(UI_CACHE + code, JSON.stringify(strings));
+        if (lang === code) applyLang();
+      } catch { /* رابط انگلیسی می‌ماند */ } finally { translating.delete(code); }
+    }
+
     const sel = $('langSelect');
-    for (const [code, info] of Object.entries(LANGS)) sel.add(new Option(info.name, code));
+    // اول زبان‌هایی که ترجمه‌ی دستی دارند، بعد همه‌ی زبان‌های دنیا به ترتیب الفبا
+    const top = document.createElement('optgroup'); top.label = '★';
+    for (const [code, info] of Object.entries(LANGS)) top.appendChild(new Option(info.name, code));
+    const rest = document.createElement('optgroup'); rest.label = '🌍';
+    const seen = new Set(Object.values(LANGS).map((x) => x.english));
+    [...ALL].filter((c) => !LANGS[c] && englishName(c))
+      .sort((a, b) => englishName(a).localeCompare(englishName(b), 'en'))
+      .forEach((c) => { const e = englishName(c); if (seen.has(e)) return; seen.add(e); rest.appendChild(new Option(optionLabel(c), c)); });
+    sel.append(top, rest);
     sel.value = lang;
     sel.onchange = () => { lang = sel.value; localStorage.setItem(KEYS.lang, lang); stopSpeaking(); applyLang(); };
 

@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { handleChat, sanitizeMessages } from '../lib/chat.js';
 import { resolveConfig } from '../lib/providers.js';
-import { getSystemPrompt } from '../lib/persona.js';
+import { getSystemPrompt, languageName } from '../lib/persona.js';
+import { handleTranslate, parseTranslation } from '../lib/translate.js';
 
 const env = { AI_PROVIDER: 'groq', AI_API_KEY: 'test-key' };
 
@@ -63,4 +64,31 @@ test('ollama works without an API key', () => {
 test('selected language is passed to the model', () => {
   assert.match(getSystemPrompt({}, {}, 'de'), /German/);
   assert.doesNotMatch(getSystemPrompt({}, {}, 'xx'), /زبان انتخاب‌شده‌ی کاربر/);
+});
+
+test('any world language code gets a name', () => {
+  assert.equal(languageName('sw'), 'Swahili (Kiswahili)');
+  assert.match(languageName('ja'), /^Japanese/);
+  assert.equal(languageName('zz'), null);
+  assert.equal(languageName('<script>'), null);
+});
+
+test('UI strings are translated by the model and validated', async () => {
+  const fakeFetch = async (url, init) => {
+    const body = JSON.parse(init.body);
+    assert.match(body.messages[0].content, /Swahili/);
+    return Response.json({ choices: [{ message: { content: '```json\n{"add":"Ongeza","learned":"Amy amejifunza","sugg":["a","b"],"evil":"x"}\n```' } }] });
+  };
+  const req = new Request('http://x/api/translate', { method: 'POST', body: JSON.stringify({ lang: 'sw', strings: { add: 'Add', learned: 'Amy learned {n}', sugg: ['A', 'B'] } }) });
+  const res = await handleTranslate(req, env, fakeFetch);
+  assert.equal(res.status, 200);
+  const { strings } = await res.json();
+  assert.equal(strings.add, 'Ongeza');
+  assert.equal(strings.learned, 'Amy learned {n}'); // placeholder lost -> keep English
+  assert.deepEqual(strings.sugg, ['a', 'b']);
+  assert.equal(strings.evil, undefined);
+});
+
+test('parseTranslation rejects garbage', () => {
+  assert.equal(parseTranslation('no json here', { a: 'b' }), null);
 });
