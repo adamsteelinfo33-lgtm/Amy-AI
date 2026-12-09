@@ -20,6 +20,10 @@ createServer(async (req, res) => {
       if (response.body) for await (const chunk of response.body) res.write(chunk);
       return res.end();
     }
+    if (req.url === '/video' || req.url === '/video/' || req.url === '/video/index.html') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      return res.end(await readFile(new URL('./video/index.html', import.meta.url)));
+    }
     if (req.url === '/' || req.url === '/index.html') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
       return res.end(await readFile(new URL('./index.html', import.meta.url)));
