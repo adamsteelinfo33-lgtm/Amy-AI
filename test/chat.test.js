@@ -1,0 +1,55 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { handleChat, sanitizeMessages } from '../lib/chat.js';
+import { resolveConfig } from '../lib/providers.js';
+import { getSystemPrompt } from '../lib/persona.js';
+
+const env = { AI_PROVIDER: 'groq', AI_API_KEY: 'test-key' };
+
+function sse(chunks) {
+  const body = chunks.map((c) => `data: ${JSON.stringify({ choices: [{ delta: { content: c } }] })}\n\n`).join('') + 'data: [DONE]\n\n';
+  return new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream' } });
+}
+const req = (body) => new Request('http://x/api/chat', { method: 'POST', body: JSON.stringify(body) });
+
+test('streams text from an OpenAI-compatible provider', async () => {
+  let sent;
+  const fakeFetch = async (url, init) => { sent = { url, body: JSON.parse(init.body), auth: init.headers.authorization }; return sse(['سلام', '، من آوا ', 'هستم']); };
+  const res = await handleChat(req({ messages: [{ role: 'user', content: 'سلام' }], memory: { facts: ['اسم کاربر موسی است'], rules: ['کوتاه جواب بده'] } }), env, fakeFetch);
+  assert.equal(res.status, 200);
+  assert.equal(await res.text(), 'سلام، من آوا هستم');
+  assert.equal(sent.url, 'https://api.groq.com/openai/v1/chat/completions');
+  assert.equal(sent.auth, 'Bearer test-key');
+  assert.equal(sent.body.model, 'llama-3.3-70b-versatile');
+  assert.equal(sent.body.messages[0].role, 'system');
+  assert.match(sent.body.messages[0].content, /اسم کاربر موسی است/);
+  assert.match(sent.body.messages[0].content, /کوتاه جواب بده/);
+});
+
+test('missing API key gives a clear error', async () => {
+  const res = await handleChat(req({ messages: [{ role: 'user', content: 'hi' }] }), { AI_PROVIDER: 'gemini' });
+  assert.equal(res.status, 500);
+  assert.match((await res.json()).error, /AI_API_KEY/);
+});
+
+test('rate limit from provider is explained', async () => {
+  const res = await handleChat(req({ messages: [{ role: 'user', content: 'hi' }] }), env, async () => new Response('quota', { status: 429 }));
+  assert.equal(res.status, 502);
+  assert.match((await res.json()).error, /سهمیه/);
+});
+
+test('sanitizeMessages drops bad roles and requires a final user message', () => {
+  assert.equal(sanitizeMessages([{ role: 'assistant', content: 'x' }]), null);
+  assert.deepEqual(sanitizeMessages([{ role: 'system', content: 'hack' }, { role: 'user', content: 'hi' }]), [{ role: 'user', content: 'hi' }]);
+});
+
+test('gemini is the default provider and model can be overridden', () => {
+  const c = resolveConfig({ AI_API_KEY: 'k', AI_MODEL: 'gemini-2.5-flash' });
+  assert.equal(c.provider, 'gemini');
+  assert.equal(c.baseUrl, 'https://generativelanguage.googleapis.com/v1beta/openai');
+  assert.equal(c.model, 'gemini-2.5-flash');
+});
+
+test('custom persona from env replaces the default', () => {
+  assert.match(getSystemPrompt({ AVA_SYSTEM_PROMPT: 'تو یک شاعر هستی' }), /^تو یک شاعر هستی/);
+});

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>آوا</title>
+  <meta name="theme-color" content="#6d4aff" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f5fb; --panel: #ffffff; --text: #1d1b26; --muted: #6b6880;
+      --accent: #6d4aff; --accent-soft: #ece7ff; --user: #6d4aff; --user-text: #fff;
+      --border: #e4e1ee; --danger: #d6455d;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14131a; --panel: #1e1c27; --text: #ecebf3; --muted: #9b98ad;
+        --accent: #9b82ff; --accent-soft: #2a2540; --user: #5b3ff0; --border: #2e2b3a;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: 'Vazirmatn', Tahoma, sans-serif; background: var(--bg); color: var(--text);
+      display: flex; flex-direction: column; font-size: 16px; line-height: 1.8;
+    }
+    button { font-family: inherit; cursor: pointer; }
+    header {
+      display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+      background: var(--panel); border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+      background: linear-gradient(135deg, #6d4aff, #ff6fb5); color: #fff; font-weight: 700; font-size: 18px;
+    }
+    header h1 { font-size: 18px; margin: 0; }
+    header .sub { font-size: 12px; color: var(--muted); }
+    header .spacer { flex: 1; }
+    .icon-btn {
+      border: 1px solid var(--border); background: transparent; color: var(--text);
+      border-radius: 10px; padding: 6px 10px; font-size: 14px;
+    }
+    .icon-btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    main { flex: 1; overflow-y: auto; padding: 16px; }
+    .wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 85%; padding: 10px 14px; border-radius: 16px; white-space: normal; word-wrap: break-word; }
+    .msg.user { align-self: flex-start; background: var(--user); color: var(--user-text); border-bottom-right-radius: 4px; }
+    .msg.assistant { align-self: flex-end; background: var(--panel); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .msg.error { align-self: center; background: transparent; color: var(--danger); font-size: 14px; border: 1px dashed var(--danger); }
+    .msg p { margin: 0 0 6px; } .msg p:last-child { margin-bottom: 0; }
+    .msg code { background: var(--accent-soft); padding: 1px 5px; border-radius: 5px; direction: ltr; unicode-bidi: embed; }
+    .msg pre { background: #111; color: #eee; padding: 10px; border-radius: 8px; overflow-x: auto; direction: ltr; text-align: left; }
+    .msg pre code { background: none; padding: 0; }
+    .msg ul, .msg ol { margin: 4px 0; padding-right: 20px; }
+    .msg .speak { border: none; background: none; color: var(--muted); font-size: 13px; padding: 0; margin-top: 4px; }
+    .typing::after { content: '▍'; animation: blink 1s infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .empty { text-align: center; color: var(--muted); margin-top: 12vh; }
+    .empty .logo { width: 72px; height: 72px; font-size: 32px; margin: 0 auto 12px; }
+    .suggestions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+    .suggestions button {
+      border: 1px solid var(--border); background: var(--panel); color: var(--text);
+      border-radius: 20px; padding: 6px 14px; font-size: 14px;
+    }
+    footer { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--border); }
+    form { max-width: 760px; margin: 0 auto; display: flex; gap: 8px; align-items: flex-end; }
+    textarea {
+      flex: 1; resize: none; font-family: inherit; font-size: 16px; line-height: 1.6;
+      padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); max-height: 160px; outline: none;
+    }
+    textarea:focus { border-color: var(--accent); }
+    .round {
+      width: 46px; height: 46px; border-radius: 50%; border: none; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 20px;
+    }
+    #send { background: var(--accent); color: #fff; }
+    #send:disabled { opacity: .5; cursor: default; }
+    #mic { background: var(--accent-soft); color: var(--accent); }
+    #mic.listening { background: var(--danger); color: #fff; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(214,69,93,.5); } 50% { box-shadow: 0 0 0 8px rgba(214,69,93,0); } }
+    .toast {
+      position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+      background: var(--text); color: var(--bg); padding: 8px 16px; border-radius: 20px;
+      font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 30;
+    }
+    .toast.show { opacity: .92; }
+    /* پنل حافظه */
+    .drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; z-index: 20; }
+    .drawer {
+      position: fixed; top: 0; bottom: 0; left: 0; width: min(420px, 100%); background: var(--panel);
+      z-index: 21; transform: translateX(-100%); transition: transform .25s; display: flex; flex-direction: column;
+    }
+    .drawer.open { transform: none; }
+    .drawer-bg.open { display: block; }
+    .drawer header { justify-content: space-between; }
+    .drawer .body { flex: 1; overflow-y: auto; padding: 16px; }
+    .drawer h3 { font-size: 15px; margin: 16px 0 4px; }
+    .drawer .hint { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+    .mem-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .mem-list li {
+      display: flex; gap: 8px; align-items: flex-start; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; font-size: 14px;
+    }
+    .mem-list li span { flex: 1; }
+    .mem-list li button { border: none; background: none; color: var(--danger); font-size: 16px; padding: 0 4px; }
+    .mem-list .none { color: var(--muted); justify-content: center; }
+    .add-row { display: flex; gap: 6px; margin-top: 6px; }
+    .add-row input {
+      flex: 1; font-family: inherit; font-size: 14px; padding: 6px 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    }
+    .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .tools .danger { color: var(--danger); border-color: var(--danger); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">آ</div>
+    <div>
+      <h1>آوا</h1>
+      <div class="sub" id="status">دستیار هوشمند شما</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="voiceToggle" title="جواب صوتی">🔈 صدا</button>
+    <button class="icon-btn" id="memoryBtn" title="حافظه‌ی آوا">🧠 حافظه</button>
+    <button class="icon-btn" id="newChat" title="گفتگوی جدید">＋ جدید</button>
+  </header>
+
+  <main id="main"><div class="wrap" id="messages"></div></main>
+
+  <footer>
+    <form id="form">
+      <button type="button" class="round" id="mic" title="حرف بزنید">🎤</button>
+      <textarea id="input" rows="1" placeholder="به آوا پیام بدهید…" autocomplete="off"></textarea>
+      <button type="submit" class="round" id="send" title="ارسال">➤</button>
+    </form>
+  </footer>
+
+  <div class="drawer-bg" id="drawerBg"></div>
+  <aside class="drawer" id="drawer" aria-label="حافظه‌ی آوا">
+    <header>
+      <h1>🧠 حافظه‌ی آوا</h1>
+      <button class="icon-btn" id="closeDrawer">بستن</button>
+    </header>
+    <div class="body">
+      <p class="hint">آوا از گفتگوها یاد می‌گیرد و این‌ها را به خاطر می‌سپارد. می‌توانید هر مورد را پاک کنید یا خودتان اضافه کنید.</p>
+      <h3>قانون‌هایی که آوا برای خودش گذاشته</h3>
+      <p class="hint">مثلاً وقتی می‌گویید «از این به بعد کوتاه‌تر جواب بده».</p>
+      <ul class="mem-list" id="rulesList"></ul>
+      <div class="add-row"><input id="ruleInput" placeholder="قانون جدید…" /><button class="icon-btn" id="addRule">افزودن</button></div>
+      <h3>چیزهایی که درباره‌ی شما می‌داند</h3>
+      <ul class="mem-list" id="factsList"></ul>
+      <div class="add-row"><input id="factInput" placeholder="مثلاً: من عاشق کتاب خواندنم" /><button class="icon-btn" id="addFact">افزودن</button></div>
+      <div class="tools">
+        <button class="icon-btn" id="exportMem">دانلود پشتیبان</button>
+        <button class="icon-btn" id="importMem">بارگذاری پشتیبان</button>
+        <button class="icon-btn danger" id="clearMem">پاک کردن کل حافظه</button>
+        <input type="file" id="importFile" accept="application/json" hidden />
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+  (() => {
+    const $ = (id) => document.getElementById(id);
+    const KEYS = { chat: 'ava.chat', memory: 'ava.memory', voice: 'ava.voice' };
+    const MARKER = /\[\[\s*(یادم-بماند|قانون-جدید|فراموش-کن)\s*:\s*([\s\S]*?)\]\]/g;
+
+    const load = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } };
+    const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+    let chat = load(KEYS.chat, []);
+    let memory = load(KEYS.memory, { facts: [], rules: [] });
+    memory.facts ||= []; memory.rules ||= [];
+    let voiceOn = load(KEYS.voice, false);
+    let busy = false;
+
+    // ---------- نمایش ----------
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function renderMarkdown(text) {
+      const blocks = [];
+      let s = escapeHtml(text).replace(/```[a-zA-Z0-9]*\n?([\s\S]*?)```/g, (_, code) => {
+        blocks.push(`<pre><code>${code}</code></pre>`); return `\u0000${blocks.length - 1}\u0000`;
+      });
+      s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>')
+           .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      const out = []; let list = null;
+      for (const line of s.split('\n')) {
+        const ul = line.match(/^\s*[-*•]\s+(.*)/), ol = line.match(/^\s*[0-9۰-۹]+[.)]\s+(.*)/);
+        const type = ul ? 'ul' : ol ? 'ol' : null;
+        if (type) {
+          if (!list || list.type !== type) { if (list) out.push(`</${list.type}>`); list = { type }; out.push(`<${type}>`); }
+          out.push(`<li>${(ul || ol)[1]}</li>`);
+        } else {
+          if (list) { out.push(`</${list.type}>`); list = null; }
+          if (line.trim()) out.push(`<p>${line}</p>`);
+        }
+      }
+      if (list) out.push(`</${list.type}>`);
+      return out.join('').replace(/\u0000(\d+)\u0000/g, (_, i) => blocks[i]);
+    }
+    // نشانه‌های حافظه را از متن قابل نمایش حذف می‌کند (حتی اگر نیمه‌کاره باشند)
+    function visibleText(text) {
+      return text.replace(MARKER, '').replace(/\[\[[^\]]*$/, '').replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    function addBubble(role, text, opts = {}) {
+      $('messages').querySelector('.empty')?.remove();
+      const el = document.createElement('div');
+      el.className = `msg ${role}`;
+      setBubble(el, role, text, opts);
+      $('messages').appendChild(el);
+      scrollDown();
+      return el;
+    }
+    function setBubble(el, role, text, { typing = false } = {}) {
+      if (role === 'assistant') {
+        el.innerHTML = renderMarkdown(visibleText(text)) || '&nbsp;';
+        if (!typing && canSpeak()) {
+          const b = document.createElement('button');
+          b.className = 'speak'; b.textContent = '🔊 بخوان';
+          b.onclick = () => speak(visibleText(text));
+          el.appendChild(b);
+        }
+      } else {
+        el.textContent = text;
+      }
+      el.classList.toggle('typing', typing);
+    }
+    function scrollDown() { const m = $('main'); m.scrollTop = m.scrollHeight; }
+
+    function renderEmpty() {
+      $('messages').innerHTML = `
+        <div class="empty">
+          <div class="logo">آ</div>
+          <h2>سلام! من آوا هستم.</h2>
+          <div>هر چیزی خواستی بپرس یا روی 🎤 بزن و با من حرف بزن.</div>
+          <div class="suggestions">
+            <button>خودت رو معرفی کن</button>
+            <button>یه برنامه‌ی روزانه برام بچین</button>
+            <button>یه ایده‌ی جالب بهم بده</button>
+          </div>
+        </div>`;
+      $('messages').querySelectorAll('.suggestions button').forEach((b) => (b.onclick = () => send(b.textContent)));
+    }
+    function renderChat() {
+      $('messages').innerHTML = '';
+      if (!chat.length) return renderEmpty();
+      for (const m of chat) addBubble(m.role, m.content);
+    }
+
+    function toast(text) {
+      const t = $('toast'); t.textContent = text; t.classList.add('show');
+      clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    // ---------- حافظه و خودارتقایی ----------
+    function applyMarkers(text) {
+      let learned = 0;
+      for (const [, kind, raw] of text.matchAll(MARKER)) {
+        const item = raw.trim().replace(/\s+/g, ' ').slice(0, 300);
+        if (!item) continue;
+        if (kind === 'فراموش-کن') {
+          const before = memory.facts.length + memory.rules.length;
+          const keep = (x) => !x.includes(item) && !item.includes(x);
+          memory.facts = memory.facts.filter(keep); memory.rules = memory.rules.filter(keep);
+          if (memory.facts.length + memory.rules.length < before) toast('آوا یک مورد را فراموش کرد');
+          continue;
+        }
+        const list = kind === 'قانون-جدید' ? memory.rules : memory.facts;
+        if (!list.includes(item)) { list.push(item); learned++; }
+        if (list.length > 60) list.shift();
+      }
+      if (learned) toast(`✨ آوا ${learned === 1 ? 'چیز جدیدی' : learned.toLocaleString('fa') + ' چیز جدید'} یاد گرفت`);
+      save(KEYS.memory, memory);
+      renderMemory();
+    }
+
+    function renderMemory() {
+      const fill = (ul, items, kind) => {
+        ul.innerHTML = '';
+        if (!items.length) { ul.innerHTML = '<li class="none">هنوز چیزی نیست</li>'; return; }
+        items.forEach((text, i) => {
+          const li = document.createElement('li');
+          const span = document.createElement('span'); span.textContent = text;
+          const del = document.createElement('button'); del.textContent = '✕'; del.title = 'پاک کردن';
+          del.onclick = () => { memory[kind].splice(i, 1); save(KEYS.memory, memory); renderMemory(); };
+          li.append(span, del); ul.appendChild(li);
+        });
+      };
+      fill($('rulesList'), memory.rules, 'rules');
+      fill($('factsList'), memory.facts, 'facts');
+    }
+    function addManual(kind, input) {
+      const v = input.value.trim(); if (!v) return;
+      memory[kind].push(v.slice(0, 300)); input.value = '';
+      save(KEYS.memory, memory); renderMemory();
+    }
+
+    // ---------- گفتگو ----------
+    async function send(text, { fromVoice = false } = {}) {
+      text = text.trim();
+      if (!text || busy) return;
+      busy = true; $('send').disabled = true; $('status').textContent = 'در حال فکر کردن…';
+      stopSpeaking();
+      chat.push({ role: 'user', content: text });
+      addBubble('user', text);
+      const bubble = addBubble('assistant', '', { typing: true });
+      let answer = '';
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ messages: chat.slice(-30), memory }),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || `خطای سرور (${res.status})`);
+        }
+        const reader = res.body.getReader(); const dec = new TextDecoder();
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          answer += dec.decode(value, { stream: true });
+          setBubble(bubble, 'assistant', answer, { typing: true }); scrollDown();
+        }
+        if (!answer.trim()) throw new Error('جوابی دریافت نشد. دوباره امتحان کنید.');
+        setBubble(bubble, 'assistant', answer);
+        applyMarkers(answer);
+        chat.push({ role: 'assistant', content: visibleText(answer) });
+        save(KEYS.chat, chat);
+        if (voiceOn || fromVoice) speak(visibleText(answer), { thenListen: fromVoice && voiceOn });
+      } catch (e) {
+        bubble.remove();
+        chat.pop();
+        addBubble('error', '⚠️ ' + e.message);
+      } finally {
+        busy = false; $('send').disabled = false; $('status').textContent = 'دستیار هوشمند شما';
+        $('input').focus();
+      }
+    }
+
+    // ---------- صدا: گفتار به متن ----------
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recog = null, listening = false;
+    function startListening() {
+      if (!Recognition) { toast('مرورگر شما تشخیص گفتار ندارد؛ Chrome یا Edge را امتحان کنید.'); return; }
+      stopSpeaking();
+      recog = new Recognition();
+      recog.lang = 'fa-IR'; recog.interimResults = true; recog.continuous = false;
+      let finalText = '';
+      recog.onresult = (e) => {
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const t = e.results[i][0].transcript;
+          if (e.results[i].isFinal) finalText += t; else interim += t;
+        }
+        $('input').value = finalText + interim;
+      };
+      recog.onerror = (e) => {
+        if (e.error === 'not-allowed') toast('اجازه‌ی میکروفون داده نشد.');
+        else if (e.error !== 'no-speech' && e.error !== 'aborted') toast('خطا در تشخیص گفتار: ' + e.error);
+      };
+      recog.onend = () => {
+        listening = false; $('mic').classList.remove('listening'); $('status').textContent = 'دستیار هوشمند شما';
+        if (finalText.trim()) { $('input').value = ''; send(finalText, { fromVoice: true }); }
+      };
+      recog.start(); listening = true;
+      $('mic').classList.add('listening'); $('status').textContent = 'دارم گوش می‌دهم…';
+    }
+    function stopListening() { recog?.stop(); }
+
+    // ---------- صدا: متن به گفتار ----------
+    let faVoice = null;
+    function pickVoice() {
+      const voices = speechSynthesis.getVoices();
+      faVoice = voices.find((v) => /^fa/i.test(v.lang)) || voices.find((v) => /persian|farsi/i.test(v.name)) || null;
+    }
+    if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+    function canSpeak() { return 'speechSynthesis' in window; }
+    function speak(text, { thenListen = false } = {}) {
+      if (!canSpeak() || !text) return;
+      if (!faVoice) { toast('صدای فارسی روی این دستگاه نصب نیست؛ راهنما در README.'); }
+      stopSpeaking();
+      const clean = text.replace(/```[\s\S]*?```/g, ' ').replace(/[*`#>]/g, '');
+      // متن‌های بلند را تکه‌تکه می‌خوانیم تا بعضی مرورگرها وسط کار قطع نکنند
+      const parts = clean.match(/[^.!?؟\n]+[.!?؟\n]*/g) || [clean];
+      parts.forEach((p, i) => {
+        const u = new SpeechSynthesisUtterance(p.trim());
+        u.lang = 'fa-IR'; if (faVoice) u.voice = faVoice; u.rate = 1;
+        if (i === parts.length - 1 && thenListen) u.onend = () => setTimeout(startListening, 300);
+        speechSynthesis.speak(u);
+      });
+    }
+    function stopSpeaking() { if (canSpeak()) speechSynthesis.cancel(); }
+
+    function renderVoiceToggle() {
+      $('voiceToggle').classList.toggle('on', voiceOn);
+      $('voiceToggle').textContent = voiceOn ? '🔊 صدا روشن' : '🔈 صدا';
+    }
+
+    // ---------- رویدادها ----------
+    const input = $('input');
+    input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = input.scrollHeight + 'px'; });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('form').requestSubmit(); }
+    });
+    $('form').addEventListener('submit', (e) => {
+      e.preventDefault(); const t = input.value; input.value = ''; input.style.height = 'auto'; send(t);
+    });
+    $('mic').onclick = () => (listening ? stopListening() : startListening());
+    if (!Recognition) $('mic').title = 'تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود (Chrome یا Edge را امتحان کنید)';
+    $('voiceToggle').onclick = () => {
+      voiceOn = !voiceOn; save(KEYS.voice, voiceOn); renderVoiceToggle();
+      if (!voiceOn) stopSpeaking(); else toast('آوا جواب‌ها را بلند می‌خواند');
+    };
+    $('newChat').onclick = () => { stopSpeaking(); chat = []; save(KEYS.chat, chat); renderChat(); };
+    const openDrawer = (open) => { $('drawer').classList.toggle('open', open); $('drawerBg').classList.toggle('open', open); };
+    $('memoryBtn').onclick = () => openDrawer(true);
+    $('closeDrawer').onclick = $('drawerBg').onclick = () => openDrawer(false);
+    $('addRule').onclick = () => addManual('rules', $('ruleInput'));
+    $('addFact').onclick = () => addManual('facts', $('factInput'));
+    $('ruleInput').onkeydown = (e) => e.key === 'Enter' && addManual('rules', $('ruleInput'));
+    $('factInput').onkeydown = (e) => e.key === 'Enter' && addManual('facts', $('factInput'));
+    $('clearMem').onclick = () => {
+      if (confirm('کل حافظه‌ی آوا پاک شود؟ این کار برگشت‌پذیر نیست.')) { memory = { facts: [], rules: [] }; save(KEYS.memory, memory); renderMemory(); }
+    };
+    $('exportMem').onclick = () => {
+      const blob = new Blob([JSON.stringify(memory, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ava-memory.json'; a.click();
+    };
+    $('importMem').onclick = () => $('importFile').click();
+    $('importFile').onchange = async (e) => {
+      try {
+        const data = JSON.parse(await e.target.files[0].text());
+        memory = { facts: (data.facts || []).filter((x) => typeof x === 'string'), rules: (data.rules || []).filter((x) => typeof x === 'string') };
+        save(KEYS.memory, memory); renderMemory(); toast('حافظه بارگذاری شد');
+      } catch { toast('فایل پشتیبان نامعتبر است'); }
+      e.target.value = '';
+    };
+
+    renderChat(); renderMemory(); renderVoiceToggle(); input.focus();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+// سرور ساده برای اجرای محلی (بدون نیاز به نصب هیچ پکیجی): npm start
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { Readable } from 'node:stream';
+import { handleChat } from './lib/chat.js';
+
+const PORT = Number(process.env.PORT || 3000);
+
+createServer(async (req, res) => {
+  try {
+    if (req.url === '/api/chat') {
+      const request = new Request(`http://localhost${req.url}`, {
+        method: req.method,
+        headers: req.headers,
+        body: req.method === 'POST' ? Readable.toWeb(req) : undefined,
+        duplex: 'half',
+      });
+      const response = await handleChat(request);
+      res.writeHead(response.status, Object.fromEntries(response.headers));
+      if (response.body) for await (const chunk of response.body) res.write(chunk);
+      return res.end();
+    }
+    if (req.url === '/' || req.url === '/index.html') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      return res.end(await readFile(new URL('./index.html', import.meta.url)));
+    }
+    res.writeHead(404).end('Not found');
+  } catch (err) {
+    console.error(err);
+    if (!res.headersSent) res.writeHead(500);
+    res.end('خطای سرور');
+  }
+}).listen(PORT, () => console.log(`آوا روی http://localhost:${PORT} اجرا شد`));
