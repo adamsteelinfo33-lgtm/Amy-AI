@@ -3,19 +3,22 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import { handleChat } from './lib/chat.js';
+import { handleTTS, handleTranscribe, handleVoices } from './lib/media.js';
+
+const API = { '/api/chat': handleChat, '/api/tts': handleTTS, '/api/transcribe': handleTranscribe, '/api/voices': handleVoices };
 
 const PORT = Number(process.env.PORT || 3000);
 
 createServer(async (req, res) => {
   try {
-    if (req.url === '/api/chat') {
+    if (API[req.url]) {
       const request = new Request(`http://localhost${req.url}`, {
         method: req.method,
         headers: req.headers,
         body: req.method === 'POST' ? Readable.toWeb(req) : undefined,
         duplex: 'half',
       });
-      const response = await handleChat(request);
+      const response = await API[req.url](request);
       res.writeHead(response.status, Object.fromEntries(response.headers));
       if (response.body) for await (const chunk of response.body) res.write(chunk);
       return res.end();
