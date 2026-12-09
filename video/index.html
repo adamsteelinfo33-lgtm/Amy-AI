@@ -751,7 +751,7 @@ function parseLoose(t){try{return JSON.parse(t)}catch(e){}const m=t.match(/```(?
 async function amiAI(c,input,signal){const base=(c.url||(location.protocol.startsWith('http')?location.origin:'')).replace(/\/+$/,'');if(!base)throw{code:'ext_cfg'};
  const url=/\/api\/chat$/.test(base)?base:base+'/api/chat';const msgs=input.map(m=>({role:m.role,content:m.content.slice(0,7900)}));
  // Amy AI keeps at most 30 messages of 8000 chars; rules + project go in the first and last user turns
- let res;try{res=await fetch(url,{method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs})})}catch(e){if(e&&e.name==='AbortError')throw{code:'cancelled'};throw{code:'ext_net'}}
+ let res;try{res=await fetch(url,{method:'POST',signal,headers:{'Content-Type':'application/json','x-amy-code':localStorage.getItem('amy.code')||''},body:JSON.stringify({messages:msgs})})}catch(e){if(e&&e.name==='AbortError')throw{code:'cancelled'};throw{code:'ext_net'}}
  if(!res.ok){let m='';try{m=(await res.json()).error||''}catch(e){}throw{code:'ext_http',message:res.status+(m?' – '+m:'')}}
  return parseLoose(await res.text())}
 async function extAI(c,input,signal){if(c.prov==='ami')return amiAI(c,input,signal);if(!c.url)throw{code:'ext_cfg'};let res;

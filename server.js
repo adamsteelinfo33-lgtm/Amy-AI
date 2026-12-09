@@ -1,4 +1,4 @@
-// سرور ساده برای اجرای محلی (بدون نیاز به نصب هیچ پکیجی): npm start
+// سرور Amy: برای اجرای محلی (npm start) و میزبانی روی سرورهایی مثل لیارا. بدون نیاز به نصب هیچ پکیجی.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { Readable } from 'node:stream';
@@ -7,36 +7,49 @@ import { handleTranslate } from './lib/translate.js';
 
 const PORT = Number(process.env.PORT || 3000);
 
+const API = { '/api/chat': handleChat, '/api/translate': handleTranslate };
+
+// فقط همین فایل‌ها به مرورگر داده می‌شوند (کد سرور و تنظیمات هرگز)
+const STATIC = {
+  '/': ['index.html', 'text/html'],
+  '/index.html': ['index.html', 'text/html'],
+  '/i18n.js': ['i18n.js', 'text/javascript'],
+  '/code-tools.js': ['code-tools.js', 'text/javascript'],
+  '/video': ['video/index.html', 'text/html'],
+  '/video/': ['video/index.html', 'text/html'],
+  '/video/index.html': ['video/index.html', 'text/html'],
+};
+
 createServer(async (req, res) => {
   try {
-    if (req.url === '/api/chat' || req.url === '/api/translate') {
-      const request = new Request(`http://localhost${req.url}`, {
+    const path = new URL(req.url, 'http://localhost').pathname;
+    const handler = API[path];
+    if (handler) {
+      const request = new Request(`http://localhost${path}`, {
         method: req.method,
         headers: req.headers,
         body: req.method === 'POST' ? Readable.toWeb(req) : undefined,
         duplex: 'half',
       });
-      const response = await (req.url === '/api/chat' ? handleChat : handleTranslate)(request);
+      const response = await handler(request);
       res.writeHead(response.status, Object.fromEntries(response.headers));
       if (response.body) for await (const chunk of response.body) res.write(chunk);
       return res.end();
     }
-    if (req.url === '/video' || req.url === '/video/' || req.url === '/video/index.html') {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-      return res.end(await readFile(new URL('./video/index.html', import.meta.url)));
+    const file = STATIC[path];
+    if (file) {
+      res.writeHead(200, {
+        'content-type': `${file[1]}; charset=utf-8`,
+        'cache-control': 'no-cache',
+        'x-content-type-options': 'nosniff',
+      });
+      return res.end(await readFile(new URL(`./${file[0]}`, import.meta.url)));
     }
-    if (req.url === '/i18n.js' || req.url === '/code-tools.js') {
-      res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
-      return res.end(await readFile(new URL('.' + req.url, import.meta.url)));
-    }
-    if (req.url === '/' || req.url === '/index.html') {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-      return res.end(await readFile(new URL('./index.html', import.meta.url)));
-    }
+    if (path === '/health') return res.writeHead(200).end('ok');
     res.writeHead(404).end('Not found');
   } catch (err) {
     console.error(err);
     if (!res.headersSent) res.writeHead(500);
     res.end('خطای سرور');
   }
-}).listen(PORT, () => console.log(`Amy روی http://localhost:${PORT} اجرا شد`));
+}).listen(PORT, () => console.log(`Amy روی پورت ${PORT} اجرا شد`));

@@ -92,3 +92,13 @@ test('UI strings are translated by the model and validated', async () => {
 test('parseTranslation rejects garbage', () => {
   assert.equal(parseTranslation('no json here', { a: 'b' }), null);
 });
+
+test('access code protects the API when set', async () => {
+  const locked = { ...env, AMY_ACCESS_CODE: 'family123' };
+  const ok = async () => sse(['hi']);
+  const mk = (code) => new Request('http://x/api/chat', { method: 'POST', headers: code ? { 'x-amy-code': code } : {}, body: JSON.stringify({ messages: [{ role: 'user', content: 'hi' }] }) });
+  assert.equal((await handleChat(mk(), locked, ok)).status, 401);
+  assert.equal((await handleChat(mk('wrong'), locked, ok)).status, 401);
+  assert.equal((await handleChat(mk('family123'), locked, ok)).status, 200);
+  assert.equal((await handleChat(mk(), env, ok)).status, 200); // no code configured -> open
+});

@@ -111,6 +111,14 @@
       font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 30;
     }
     .toast.show { opacity: .92; }
+    /* صفحه‌ی رمز ورود */
+    .gate { position: fixed; inset: 0; background: var(--bg); z-index: 40; display: grid; place-items: center; padding: 20px; }
+    .gate[hidden] { display: none; }
+    .gate-box { background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 24px; width: min(360px, 100%); text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .gate-box h2 { margin: 0; font-size: 18px; } .gate-box p { margin: 0; color: var(--muted); font-size: 14px; }
+    .gate-box input { width: 100%; font: inherit; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); text-align: center; }
+    .gate-box button { width: 100%; font: inherit; padding: 10px; border: none; border-radius: 12px; background: var(--accent); color: #fff; }
+    .gate-err { color: var(--danger); font-size: 14px; }
     /* پنل حافظه */
     .drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; z-index: 20; }
     .drawer {
@@ -189,6 +197,17 @@
     </div>
   </aside>
 
+  <div class="gate" id="codeGate" hidden>
+    <form class="gate-box" id="codeForm">
+      <div class="logo">A</div>
+      <h2 data-i18n="gate_title"></h2>
+      <p data-i18n="gate_hint"></p>
+      <input id="codeInput" type="password" autocomplete="current-password" required />
+      <div class="gate-err" id="codeErr" data-i18n="gate_wrong" hidden></div>
+      <button type="submit" id="codeOk" data-i18n="gate_enter"></button>
+    </form>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script src="/i18n.js"></script>
@@ -200,7 +219,7 @@
     const LANGS = window.AMY_LANGS;               // زبان‌هایی که ترجمه‌ی دستی دارند
     const ALL = new Set([...Object.keys(LANGS), ...window.AMY_ALL_LANGS]); // همه‌ی زبان‌های دنیا
     const RTL = new Set(window.AMY_RTL);
-    const UI_CACHE = 'amy.ui.v2.';                 // ترجمه‌های خودکار رابط، به تفکیک زبان
+    const UI_CACHE = 'amy.ui.v3.';                 // ترجمه‌های خودکار رابط، به تفکیک زبان
     // اسم زبان به خط خودش (اگر مرورگر داده‌اش را دارد) و به انگلیسی
     const englishName = (code) => {
       try { return new Intl.DisplayNames(['en'], { type: 'language', fallback: 'none' }).of(code) || window.AMY_EXTRA_NAMES[code] || null; } catch { return window.AMY_EXTRA_NAMES[code] || null; }
@@ -239,6 +258,20 @@
       const v = L().t[key] ?? LANGS.en.t[key] ?? key;
       return n === undefined ? v : v.replace('{n}', Number(n).toLocaleString(lang));
     };
+    // ---------- رمز ورود (اگر صاحب برنامه گذاشته باشد) ----------
+    const CODE_KEY = 'amy.code';
+    const authHeaders = () => ({ 'x-amy-code': localStorage.getItem(CODE_KEY) || '' });
+    function askCode(wrong) {
+      return new Promise((resolve) => {
+        $('codeGate').hidden = false; $('codeErr').hidden = !wrong;
+        $('codeInput').value = ''; $('codeInput').focus();
+        $('codeForm').onsubmit = (e) => {
+          e.preventDefault();
+          localStorage.setItem(CODE_KEY, $('codeInput').value.trim());
+          $('codeGate').hidden = true; resolve();
+        };
+      });
+    }
     const MARKER = /\[\[\s*(یادم-بماند|قانون-جدید|فراموش-کن)\s*:\s*([\s\S]*?)\]\]/g;
 
     const load = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } };
@@ -386,9 +419,16 @@
       try {
         const res = await fetch('/api/chat', {
           method: 'POST',
-          headers: { 'content-type': 'application/json' },
+          headers: { 'content-type': 'application/json', ...authHeaders() },
           body: JSON.stringify({ messages: chat.slice(-30), memory, lang }),
         });
+        if (res.status === 401) {
+          // رمز ورود لازم است: پیام را کنار می‌گذاریم، رمز را می‌پرسیم و دوباره می‌فرستیم
+          bubble.remove(); chat.pop(); $('messages').lastElementChild?.remove();
+          busy = false; $('send').disabled = false;
+          await askCode(!!localStorage.getItem(CODE_KEY));
+          return await send(text, { fromVoice });
+        }
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
           throw new Error(err.error || `${t('server_error')} (${res.status})`);
@@ -554,7 +594,7 @@
       translating.add(code);
       try {
         const res = await fetch('/api/translate', {
-          method: 'POST', headers: { 'content-type': 'application/json' },
+          method: 'POST', headers: { 'content-type': 'application/json', ...authHeaders() },
           body: JSON.stringify({ lang: code, strings: LANGS.en.t }),
         });
         if (!res.ok) return;
