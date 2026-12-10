@@ -146,6 +146,15 @@
     }
     .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
     .tools .danger { color: var(--danger); border-color: var(--danger); }
+    /* پنل تاریخچه‌ی گفتگوها (از سمت دیگر باز می‌شود) */
+    .drawer.right { left: auto; right: 0; transform: translateX(100%); }
+    .drawer.right.open { transform: none; }
+    .chat-list li { cursor: pointer; flex-direction: column; gap: 0; position: relative; padding-inline-end: 34px; }
+    .chat-list li.current { border-color: var(--accent); background: var(--accent-soft); }
+    .chat-list .title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; }
+    .chat-list .meta { font-size: 12px; color: var(--muted); }
+    .chat-list li button { position: absolute; inset-inline-end: 6px; top: 8px; }
+    #historySearch { width: 100%; font-family: inherit; font-size: 14px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); margin-bottom: 10px; }
   </style>
 </head>
 <body>
@@ -159,6 +168,7 @@
     <a class="icon-btn" href="/video/" data-i18n="video_btn" style="text-decoration:none;display:inline-flex;align-items:center"></a>
     <select id="langSelect" aria-label="Language"></select>
     <button class="icon-btn" id="voiceToggle"></button>
+    <button class="icon-btn" id="historyBtn" data-i18n="history_btn"></button>
     <button class="icon-btn" id="memoryBtn" data-i18n="memory_btn"></button>
     <button class="icon-btn" id="newChat" data-i18n="new_btn"></button>
   </header>
@@ -197,6 +207,17 @@
     </div>
   </aside>
 
+  <aside class="drawer right" id="historyDrawer">
+    <header>
+      <h1 data-i18n="history_title"></h1>
+      <button class="icon-btn" id="closeHistory" data-i18n="close"></button>
+    </header>
+    <div class="body">
+      <input id="historySearch" type="search" dir="auto" data-i18n-ph="history_search" />
+      <ul class="mem-list chat-list" id="chatList"></ul>
+    </div>
+  </aside>
+
   <div class="gate" id="codeGate" hidden>
     <form class="gate-box" id="codeForm">
       <div class="logo">A</div>
@@ -215,7 +236,7 @@
   <script>
   (() => {
     const $ = (id) => document.getElementById(id);
-    const KEYS = { chat: 'amy.chat', memory: 'amy.memory', voice: 'amy.voice', lang: 'amy.lang' };
+    const KEYS = { chat: 'amy.chat', chats: 'amy.chats', current: 'amy.current', memory: 'amy.memory', voice: 'amy.voice', lang: 'amy.lang' };
     const LANGS = window.AMY_LANGS;               // زبان‌هایی که ترجمه‌ی دستی دارند
     const ALL = new Set([...Object.keys(LANGS), ...window.AMY_ALL_LANGS]); // همه‌ی زبان‌های دنیا
     const RTL = new Set(window.AMY_RTL);
@@ -277,7 +298,65 @@
     const load = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } };
     const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
-    let chat = load(KEYS.chat, []);
+    // ---------- تاریخچه‌ی گفتگوها ----------
+    // هر گفتگو: { id, title, updated, messages }. گفتگوی تکی نسخه‌ی قبلی (amy.chat) یک بار منتقل می‌شود.
+    const MAX_CHATS = 100;
+    const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    let chats = load(KEYS.chats, null);
+    if (!Array.isArray(chats)) {
+      const old = load(KEYS.chat, []);
+      chats = Array.isArray(old) && old.length ? [{ id: newId(), title: '', updated: Date.now(), messages: old }] : [];
+      save(KEYS.chats, chats);
+      localStorage.removeItem(KEYS.chat);
+    }
+    let currentId = load(KEYS.current, null);
+    if (!chats.some((c) => c.id === currentId)) currentId = chats[0]?.id || null;
+    let chat = chats.find((c) => c.id === currentId)?.messages || [];
+    const titleOf = (messages) => (messages.find((m) => m.role === 'user')?.content || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    // گفتگوی فعلی را در فهرست ذخیره می‌کند (گفتگوی خالی ذخیره نمی‌شود)
+    function saveChat() {
+      if (!chat.length) return;
+      let c = chats.find((x) => x.id === currentId);
+      if (!c) { currentId = newId(); c = { id: currentId }; chats.unshift(c); save(KEYS.current, currentId); }
+      Object.assign(c, { messages: chat, title: titleOf(chat), updated: Date.now() });
+      chats.sort((a, b) => b.updated - a.updated);
+      if (chats.length > MAX_CHATS) chats.length = MAX_CHATS;
+      try { save(KEYS.chats, chats); }
+      catch { // حافظه‌ی مرورگر پر شده: قدیمی‌ترین گفتگوها را کنار می‌گذاریم
+        while (chats.length > 1) { chats.pop(); try { save(KEYS.chats, chats); break; } catch {} }
+      }
+    }
+    function openChat(id) {
+      if (busy) return;
+      stopSpeaking();
+      const c = chats.find((x) => x.id === id);
+      currentId = c?.id || null; chat = c?.messages || [];
+      save(KEYS.current, currentId);
+      renderChat(); renderHistory();
+    }
+    function deleteChat(id) {
+      if (busy || !confirm(t('confirm_del_chat'))) return;
+      chats = chats.filter((x) => x.id !== id); save(KEYS.chats, chats);
+      if (id === currentId) openChat(null); else renderHistory();
+    }
+    function renderHistory() {
+      const ul = $('chatList'), q = $('historySearch').value.trim().toLowerCase();
+      const list = q ? chats.filter((c) => c.messages.some((m) => m.content.toLowerCase().includes(q))) : chats;
+      ul.innerHTML = '';
+      if (!list.length) { ul.innerHTML = `<li class="none">${escapeHtml(t('history_none'))}</li>`; return; }
+      for (const c of list) {
+        const li = document.createElement('li');
+        li.classList.toggle('current', c.id === currentId);
+        const title = document.createElement('span'); title.className = 'title'; title.dir = 'auto';
+        title.textContent = c.title || titleOf(c.messages) || t('untitled');
+        const meta = document.createElement('span'); meta.className = 'meta';
+        meta.textContent = new Date(c.updated).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' });
+        const del = document.createElement('button'); del.textContent = '✕'; del.title = t('del');
+        del.onclick = (e) => { e.stopPropagation(); deleteChat(c.id); };
+        li.onclick = () => { openChat(c.id); openHistory(false); };
+        li.append(title, meta, del); ul.appendChild(li);
+      }
+    }
     let memory = load(KEYS.memory, { facts: [], rules: [] });
     memory.facts ||= []; memory.rules ||= [];
     let voiceOn = load(KEYS.voice, false);
@@ -444,7 +523,7 @@
         setBubble(bubble, 'assistant', answer);
         applyMarkers(answer);
         chat.push({ role: 'assistant', content: visibleText(answer) });
-        save(KEYS.chat, chat);
+        saveChat(); renderHistory();
         if (voiceOn || fromVoice) speak(visibleText(answer), { thenListen: fromVoice && voiceOn });
       } catch (e) {
         bubble.remove();
@@ -544,10 +623,15 @@
       voiceOn = !voiceOn; save(KEYS.voice, voiceOn); renderVoiceToggle();
       if (!voiceOn) stopSpeaking(); else toast(t('voice_enabled'));
     };
-    $('newChat').onclick = () => { stopSpeaking(); chat = []; save(KEYS.chat, chat); renderChat(); };
+    $('newChat').onclick = () => { if (!busy) openChat(null); };
+    const openHistory = (open) => { if (open) renderHistory(); $('historyDrawer').classList.toggle('open', open); $('drawerBg').classList.toggle('open', open); };
+    $('historyBtn').onclick = () => openHistory(true);
+    $('closeHistory').onclick = () => openHistory(false);
+    $('historySearch').oninput = renderHistory;
     const openDrawer = (open) => { $('drawer').classList.toggle('open', open); $('drawerBg').classList.toggle('open', open); };
     $('memoryBtn').onclick = () => openDrawer(true);
-    $('closeDrawer').onclick = $('drawerBg').onclick = () => openDrawer(false);
+    $('closeDrawer').onclick = () => openDrawer(false);
+    $('drawerBg').onclick = () => { openDrawer(false); openHistory(false); };
     $('addRule').onclick = () => addManual('rules', $('ruleInput'));
     $('addFact').onclick = () => addManual('facts', $('factInput'));
     $('ruleInput').onkeydown = (e) => e.key === 'Enter' && addManual('rules', $('ruleInput'));
@@ -574,12 +658,12 @@
       document.documentElement.lang = lang;
       document.documentElement.dir = L().dir;
       document.querySelectorAll('[data-i18n]').forEach((el) => (el.closest('body > header') ? setBtn(el, t(el.dataset.i18n), el.dataset.i18n) : (el.textContent = t(el.dataset.i18n))));
-      $('memoryBtn').title = t('memory_btn'); $('newChat').title = t('new_btn'); document.querySelector('a[href="/video/"]').title = t('video_btn');
+      $('memoryBtn').title = t('memory_btn'); $('newChat').title = t('new_btn'); $('historyBtn').title = t('history_btn'); document.querySelector('a[href="/video/"]').title = t('video_btn');
       document.querySelectorAll('[data-i18n-ph]').forEach((el) => (el.placeholder = t(el.dataset.i18nPh)));
       document.querySelectorAll('[data-i18n-title]').forEach((el) => (el.title = t(el.dataset.i18nTitle)));
       $('langSelect').title = t('language');
       if (!busy && !listening) $('status').textContent = t('status_idle');
-      renderVoiceToggle(); renderMemory();
+      renderVoiceToggle(); renderMemory(); renderHistory();
       if (!chat.length) renderEmpty();
       if (canSpeak()) pickVoice();
       translateUi(lang);
