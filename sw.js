@@ -1,7 +1,7 @@
-// سرویس‌ورکر Amy: برای نصب Amy مثل اپ روی گوشی و باز شدن سریع.
+// سرویس‌ورکر Amifit: برای نصب Amifit مثل اپ روی گوشی و باز شدن سریع.
 // صفحه‌ها همیشه اول از اینترنت گرفته می‌شوند تا نسخه‌ی تازه دیده شود؛ فقط اگر اینترنت قطع بود از نسخه‌ی ذخیره‌شده استفاده می‌شود.
 // درخواست‌های /api (گفتگو با هوش مصنوعی) هرگز ذخیره نمی‌شوند.
-const CACHE = 'amy-v1';
+const CACHE = 'amifit-v1';
 const SHELL = ['/', '/i18n.js', '/code-tools.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon.svg'];
 
 self.addEventListener('install', (e) => {

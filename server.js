@@ -1,4 +1,4 @@
-// سرور Amy: برای اجرای محلی (npm start) و میزبانی روی سرورهایی مثل لیارا. بدون نیاز به نصب هیچ پکیجی.
+// سرور Amifit: برای اجرای محلی (npm start) و میزبانی روی سرورهایی مثل لیارا. بدون نیاز به نصب هیچ پکیجی.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { Readable } from 'node:stream';
@@ -58,4 +58,4 @@ createServer(async (req, res) => {
     if (!res.headersSent) res.writeHead(500);
     res.end('خطای سرور');
   }
-}).listen(PORT, () => console.log(`Amy روی پورت ${PORT} اجرا شد`));
+}).listen(PORT, () => console.log(`Amifit روی پورت ${PORT} اجرا شد`));

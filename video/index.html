@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>آمی | ادیتور ویدئو</title>
-<meta name="claude:search" content="آمی یک ادیتور ویدئوی حرفه‌ای تحت وب با رابط فارسی است. ویدئو، عکس و صدا را وارد می‌کنید، روی تایم‌لاین چندلایه برش می‌زنید، متن، فیلتر، انتقال و افکت اضافه می‌کنید و خروجی MP4 یا WebM می‌گیرید. یک دستیار هوش مصنوعی داخلی می‌تواند تایم‌لاین را ویرایش کند و برای اپ افکت جدید با کد بنویسد. شبیه ادیتورهای ویدئویی دسکتاپ با تم تیره.">
+<title>Amifit | ادیتور ویدئو</title>
+<meta name="claude:search" content="Amifit یک ادیتور ویدئوی حرفه‌ای تحت وب با رابط فارسی است. ویدئو، عکس و صدا را وارد می‌کنید، روی تایم‌لاین چندلایه برش می‌زنید، متن، فیلتر، انتقال و افکت اضافه می‌کنید و خروجی MP4 یا WebM می‌گیرید. یک دستیار هوش مصنوعی داخلی می‌تواند تایم‌لاین را ویرایش کند و برای اپ افکت جدید با کد بنویسد. شبیه ادیتورهای ویدئویی دسکتاپ با تم تیره.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Lalezar&family=Noto+Naskh+Arabic:wght@500;700&family=Noto+Nastaliq+Urdu:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -146,9 +146,9 @@ h3{margin:0 0 4px;font-size:15px}
 <body data-tab="media">
 <div id="app">
   <header>
-    <div class="brand"><b>آ</b>آمی</div>
+    <div class="brand"><b>A</b>Amifit</div>
     <button class="ver" id="verBtn" title="تازه‌های این نسخه"></button>
-    <a class="ver" id="amyLink" href="/" hidden style="text-decoration:none;color:var(--mut)">گفتگو با Amy AI</a>
+    <a class="ver" id="amyLink" href="/" hidden style="text-decoration:none;color:var(--mut)">گفتگو با Amifit AI</a>
     <span class="sp"></span>
     <select id="aspect" aria-label="نسبت تصویر">
       <option value="16:9">۱۶:۹ افقی</option>
@@ -177,7 +177,7 @@ h3{margin:0 0 4px;font-size:15px}
       <div class="tp" id="tpl"></div>
     </div>
     <div class="pane" id="p-sfx">
-      <p class="mut">صداهای اختصاصی آمی، همه همین‌جا با موتور صوتی خود اپ ساخته می‌شوند و آزاد از حق نشرند. «افزودن» صدا را در محل نشانگر روی لاین صدا می‌گذارد.</p>
+      <p class="mut">صداهای اختصاصی Amifit، همه همین‌جا با موتور صوتی خود اپ ساخته می‌شوند و آزاد از حق نشرند. «افزودن» صدا را در محل نشانگر روی لاین صدا می‌گذارد.</p>
       <div class="fxl" id="sfxl"></div>
     </div>
     <div class="pane" id="p-fx">
@@ -187,11 +187,11 @@ h3{margin:0 0 4px;font-size:15px}
     <div class="pane" id="p-ai">
       <details id="aiset" class="sec" style="margin:0 0 12px;border:0;padding:0"><summary style="cursor:pointer">موتور هوش مصنوعی: <b id="aiProvName"></b></summary>
         <div style="display:grid;gap:8px;margin-top:10px">
-          <select id="aiProv"><option value="claude">Claude (داخلی، بدون تنظیم)</option><option value="ami">Amy AI</option><option value="custom">سرویس دیگر (سازگار با OpenAI)</option></select>
+          <select id="aiProv"><option value="claude">Claude (داخلی، بدون تنظیم)</option><option value="ami">Amifit AI</option><option value="custom">سرویس دیگر (سازگار با OpenAI)</option></select>
           <input type="text" id="aiUrl" placeholder="آدرس API، مثلاً https://example.com/v1/chat/completions" dir="ltr">
           <input type="text" id="aiKey" placeholder="کلید API (فقط در همین مرورگر ذخیره می‌شود)" dir="ltr" autocomplete="off">
           <input type="text" id="aiModel" placeholder="نام مدل (اختیاری)" dir="ltr">
-          <div class="mut">برای Amy AI فقط آدرس سایتش کافی است (کلید روی سرور خود Amy AI می‌ماند). اگر این ادیتور روی همان سایت Amy AI نصب شود، آدرس را خالی بگذارید.</div>
+          <div class="mut">برای Amifit AI فقط آدرس سایتش کافی است (کلید روی سرور خود Amifit AI می‌ماند). اگر این ادیتور روی همان سایت Amifit AI نصب شود، آدرس را خالی بگذارید.</div>
           <div class="mut">سرویس‌های بیرونی فقط در نسخه مستقل اپ (روی دامنه خودتان) وصل می‌شوند؛ داخل Claude، اتصال به سایت‌های دیگر بسته است.</div>
           <button id="aiSave">ذخیره تنظیمات</button>
         </div>
@@ -276,7 +276,7 @@ h3{margin:0 0 4px;font-size:15px}
 <script>
 {
 const APP_VER='0.1.1';
-const NEWS=['اتصال واقعی به Amy AI (از طریق /api/chat همان سایت)','نسخه اول آمی: تایم‌لاین چندلایه، برش، متن متحرک، فیلتر رنگ، محوشدن، سرعت و صدا','سیستم افزونه افکت با ۷ افکت آماده','دستیار هوشمند که تایم‌لاین را ویرایش می‌کند و افکت تازه با کد می‌نویسد','خروجی MP4 یا WebM در کیفیت ۷۲۰ و ۱۰۸۰','ذخیره خودکار پروژه در همین مرورگر'];
+const NEWS=['اتصال واقعی به Amifit AI (از طریق /api/chat همان سایت)','نسخه اول Amifit: تایم‌لاین چندلایه، برش، متن متحرک، فیلتر رنگ، محوشدن، سرعت و صدا','سیستم افزونه افکت با ۷ افکت آماده','دستیار هوشمند که تایم‌لاین را ویرایش می‌کند و افکت تازه با کد می‌نویسد','خروجی MP4 یا WebM در کیفیت ۷۲۰ و ۱۰۸۰','ذخیره خودکار پروژه در همین مرورگر'];
 const $=s=>document.querySelector(s);
 const fa=s=>String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -717,7 +717,7 @@ function projSummary(){return JSON.stringify({aspect,duration:+total().toFixed(2
  clips:clips.map(c=>{const o={id:c.id,kind:c.kind,track:c.track,start:+c.start.toFixed(2),dur:+c.dur.toFixed(2)};if(c.kind==='text')Object.assign(o,{text:c.text,size:c.size,color:c.color,anim:c.anim,tx:c.tx,ty:c.ty,bg:c.bg});
   if(c.mediaId)o.name=media[c.mediaId]?.name;if(c.kind==='fx')Object.assign(o,{plugin:c.plug,params:c.p});if(c.kind==='video'||c.kind==='audio')Object.assign(o,{speed:c.speed,vol:c.vol});if(c.fi||c.fo)Object.assign(o,{fi:c.fi,fo:c.fo});return o}),
  plugins:Object.values(plugins).map(p=>({id:p.id,name:p.name,params:(p.params||[]).map(q=>q.k)}))})}
-const RULES=`You are the built-in AI of "Amy", a browser video editor (HTML canvas). The user writes Persian; write "reply" in friendly, short Persian.
+const RULES=`You are the built-in AI of "Amifit", a browser video editor (HTML canvas). The user writes Persian; write "reply" in friendly, short Persian.
 You get the project as JSON and the user's request. Reply with ONLY one JSON object:
 {"reply":"...","ops":[...],"plugin":null}
 OPS (applied in order, all undoable). Times are seconds.
@@ -738,11 +738,11 @@ async function getSample(){if(sampleFn!==undefined)return sampleFn;if(!(window.c
 $('#askBtn').onclick=ask;$('#ask').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
 const DEF_PROV=window.claude?'claude':'ami';
 function aiCfg(){try{return Object.assign({prov:DEF_PROV,url:'',key:'',model:''},JSON.parse(localStorage.getItem('amy-ai')||'{}'))}catch(e){return{prov:DEF_PROV,url:'',key:'',model:''}}}
-const PROVN={claude:'Claude (داخلی)',ami:'Amy AI',custom:'سرویس سفارشی'};
+const PROVN={claude:'Claude (داخلی)',ami:'Amifit AI',custom:'سرویس سفارشی'};
 function showCfg(){const c=aiCfg();$('#aiProv').value=c.prov;$('#aiUrl').value=c.url;$('#aiKey').value=c.key;$('#aiModel').value=c.model;$('#aiProvName').textContent=PROVN[c.prov]||c.prov;
  provUI(c.prov)}
 function provUI(v){const ext=v!=='claude';$('#aiUrl').style.display=ext?'':'none';['#aiKey','#aiModel'].forEach(s=>$(s).style.display=v==='custom'?'':'none');
- $('#aiUrl').placeholder=v==='ami'?'آدرس سایت Amy AI، مثلاً https://amy-ai-xxxx.vercel.app':'آدرس API، مثلاً https://example.com/v1/chat/completions'}
+ $('#aiUrl').placeholder=v==='ami'?'آدرس سایت Amifit AI، مثلاً https://amifitai.com':'آدرس API، مثلاً https://example.com/v1/chat/completions'}
 $('#aiProv').onchange=()=>provUI($('#aiProv').value);
 $('#aiSave').onclick=()=>{const c={prov:$('#aiProv').value,url:$('#aiUrl').value.trim(),key:$('#aiKey').value.trim(),model:$('#aiModel').value.trim()};
  if(c.prov==='custom'&&!/^https:\/\//.test(c.url)||c.prov==='ami'&&c.url&&!/^https?:\/\//.test(c.url))return toast('آدرس API باید با https:// شروع شود');try{localStorage.setItem('amy-ai',JSON.stringify(c))}catch(e){}showCfg();toast('تنظیمات ذخیره شد')};
@@ -750,7 +750,7 @@ showCfg();
 function parseLoose(t){try{return JSON.parse(t)}catch(e){}const m=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(m)try{return JSON.parse(m[1])}catch(e){}const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)try{return JSON.parse(t.slice(a,b+1))}catch(e){}return{reply:t,ops:[]}}
 async function amiAI(c,input,signal){const base=(c.url||(location.protocol.startsWith('http')?location.origin:'')).replace(/\/+$/,'');if(!base)throw{code:'ext_cfg'};
  const url=/\/api\/chat$/.test(base)?base:base+'/api/chat';const msgs=input.map(m=>({role:m.role,content:m.content.slice(0,7900)}));
- // Amy AI keeps at most 30 messages of 8000 chars; rules + project go in the first and last user turns
+ // Amifit AI keeps at most 30 messages of 8000 chars; rules + project go in the first and last user turns
  let res;try{res=await fetch(url,{method:'POST',signal,headers:{'Content-Type':'application/json','x-amy-code':localStorage.getItem('amy.code')||''},body:JSON.stringify({messages:msgs})})}catch(e){if(e&&e.name==='AbortError')throw{code:'cancelled'};throw{code:'ext_net'}}
  if(!res.ok){let m='';try{m=(await res.json()).error||''}catch(e){}throw{code:'ext_http',message:res.status+(m?' – '+m:'')}}
  return parseLoose(await res.text())}
@@ -769,7 +769,7 @@ async function ask(extra){if(aiCtl){aiCtl.abort();return}
   const ops=Array.isArray(r&&r.ops)?r.ops:[];
   if(r&&r.plugin&&r.plugin.code)offerPlugin(r.plugin,ops,th);else if(ops.length){const n=applyOps(ops);th.innerHTML+=`<div class="mut">${fa(n)} تغییر اعمال شد. برای برگشت Ctrl+Z بزنید.</div>`}}
  catch(e){th.className='msg e';const c=e&&e.code;th.textContent=({cancelled:'متوقف شد.',not_granted:'اجازه استفاده از Claude داده نشد.',rate_limited:'درخواست‌ها زیاد شد؛ کمی بعد دوباره امتحان کنید.',invalid_json:'پاسخ قابل‌خواندن نبود؛ دوباره بفرستید.',
-  nosample:'Claude داخلی فقط وقتی اپ داخل Claude باز شده در دسترس است. در تنظیمات موتور هوش مصنوعی می‌توانید Amy AI یا سرویس دیگری را وصل کنید.',
+  nosample:'Claude داخلی فقط وقتی اپ داخل Claude باز شده در دسترس است. در تنظیمات موتور هوش مصنوعی می‌توانید Amifit AI یا سرویس دیگری را وصل کنید.',
   ext_cfg:'آدرس API سرویس انتخاب‌شده را در تنظیمات وارد کنید.',ext_net:'به سرویس وصل نشد. اگر اپ داخل Claude باز است، اتصال به سایت‌های بیرونی بسته است و باید از نسخه مستقل استفاده کنید؛ وگرنه آدرس و کلید را بررسی کنید.',
   ext_http:'سرویس خطا برگرداند (کد '+(e&&e.message)+'). کلید و نام مدل را بررسی کنید.'})[c]||'خطا در ارتباط با دستیار؛ دوباره امتحان کنید.';aiTurns.pop()}
  finally{aiCtl=null;$('#askBtn').textContent='ارسال'}}
@@ -803,7 +803,7 @@ async function demo(){
  const recs=[{id:'demo1',name:'نمونه - غروب.jpg',type:'image',blob:a},{id:'demo2',name:'نمونه - دریا.jpg',type:'image',blob:b},{id:'demo3',name:'نمونه - جنگل.jpg',type:'image',blob:c}];
  for(const r of recs){await addMedia(r);idbPut('media',r)}
  clips=[mkClip({kind:'image',mediaId:'demo1',track:'v1',start:0,dur:4,kb:true,fi:.6}),mkClip({kind:'image',mediaId:'demo2',track:'v1',start:4,dur:4,kb:true,fi:.5}),mkClip({kind:'image',mediaId:'demo3',track:'v1',start:8,dur:4,kb:true,fi:.5,fo:.8}),
-  mkClip({kind:'text',track:'t',start:.4,dur:3.2,text:'به آمی خوش آمدید',size:92,anim:'pop',ty:.42,fo:.4}),
+  mkClip({kind:'text',track:'t',start:.4,dur:3.2,text:'به Amifit خوش آمدید',size:92,anim:'pop',ty:.42,fo:.4}),
   mkClip({kind:'text',track:'t',start:4.5,dur:3,text:'این یک پروژه نمونه است\nفایل‌های خودتان را وارد کنید',size:42,bold:false,anim:'up',ty:.84,bg:'rgba(0,0,0,.55)',fo:.3}),
   mkClip({kind:'text',track:'t',start:8.5,dur:3.2,text:'برش بزنید، متن بگذارید، خروجی بگیرید',size:50,anim:'type',ty:.5,fo:.4})];
  const l=addFx('letterbox',0,12);l.p.size=.1;
