@@ -15,6 +15,12 @@ const STATIC = {
   '/index.html': ['index.html', 'text/html'],
   '/i18n.js': ['i18n.js', 'text/javascript'],
   '/code-tools.js': ['code-tools.js', 'text/javascript'],
+  '/sw.js': ['sw.js', 'text/javascript'],
+  '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'],
+  '/icons/icon.svg': ['icons/icon.svg', 'image/svg+xml'],
+  '/icons/icon-180.png': ['icons/icon-180.png', 'image/png'],
+  '/icons/icon-192.png': ['icons/icon-192.png', 'image/png'],
+  '/icons/icon-512.png': ['icons/icon-512.png', 'image/png'],
   '/video': ['video/index.html', 'text/html'],
   '/video/': ['video/index.html', 'text/html'],
   '/video/index.html': ['video/index.html', 'text/html'],
@@ -39,7 +45,7 @@ createServer(async (req, res) => {
     const file = STATIC[path];
     if (file) {
       res.writeHead(200, {
-        'content-type': `${file[1]}; charset=utf-8`,
+        'content-type': file[1].startsWith('image/png') ? file[1] : `${file[1]}; charset=utf-8`,
         'cache-control': 'no-cache',
         'x-content-type-options': 'nosniff',
       });

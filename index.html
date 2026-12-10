@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Amy AI</title>
   <meta name="theme-color" content="#6d4aff" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icons/icon-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Amy" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -32,7 +38,7 @@
       background: var(--panel); border-bottom: 1px solid var(--border);
     }
     .logo {
-      width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+      width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
       background: linear-gradient(135deg, #6d4aff, #ff6fb5); color: #fff; font-weight: 700; font-size: 18px;
     }
     header h1 { font-size: 18px; margin: 0; }
@@ -73,8 +79,9 @@
     #langSelect { max-width: 170px; border: 1px solid var(--border); background: transparent; color: var(--text); border-radius: 10px; padding: 6px 6px; font-family: inherit; font-size: 14px; }
     #langSelect option { color: #000; }
     @media (max-width: 560px) {
-      header { gap: 6px; padding: 8px 10px; }
+      header { gap: 5px; padding: 8px 8px; }
       body > header .sub, body > header .lbl { display: none; }
+      body > header .brand { display: none; }
       header .icon-btn { padding: 6px 9px; font-size: 16px; }
       #langSelect { max-width: 96px; }
     }
@@ -109,6 +116,7 @@
       position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
       background: var(--text); color: var(--bg); padding: 8px 16px; border-radius: 20px;
       font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 30;
+      max-width: calc(100% - 32px); text-align: center;
     }
     .toast.show { opacity: .92; }
     /* صفحه‌ی رمز ورود */
@@ -160,7 +168,7 @@
 <body>
   <header>
     <div class="logo">A</div>
-    <div>
+    <div class="brand">
       <h1>Amy AI</h1>
       <div class="sub" id="status"></div>
     </div>
@@ -168,6 +176,7 @@
     <a class="icon-btn" href="/video/" data-i18n="video_btn" style="text-decoration:none;display:inline-flex;align-items:center"></a>
     <select id="langSelect" aria-label="Language"></select>
     <button class="icon-btn" id="voiceToggle"></button>
+    <button class="icon-btn" id="installBtn" data-i18n="install_btn" hidden></button>
     <button class="icon-btn" id="historyBtn" data-i18n="history_btn"></button>
     <button class="icon-btn" id="memoryBtn" data-i18n="memory_btn"></button>
     <button class="icon-btn" id="newChat" data-i18n="new_btn"></button>
@@ -213,7 +222,7 @@
       <button class="icon-btn" id="closeHistory" data-i18n="close"></button>
     </header>
     <div class="body">
-      <input id="historySearch" type="search" dir="auto" data-i18n-ph="history_search" />
+      <input id="historySearch" type="search" data-i18n-ph="history_search" />
       <ul class="mem-list chat-list" id="chatList"></ul>
     </div>
   </aside>
@@ -439,7 +448,7 @@
 
     function toast(text) {
       const t = $('toast'); t.textContent = text; t.classList.add('show');
-      clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 2600);
+      clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), Math.max(2600, text.length * 70));
     }
 
     // ---------- حافظه و خودارتقایی ----------
@@ -658,7 +667,7 @@
       document.documentElement.lang = lang;
       document.documentElement.dir = L().dir;
       document.querySelectorAll('[data-i18n]').forEach((el) => (el.closest('body > header') ? setBtn(el, t(el.dataset.i18n), el.dataset.i18n) : (el.textContent = t(el.dataset.i18n))));
-      $('memoryBtn').title = t('memory_btn'); $('newChat').title = t('new_btn'); $('historyBtn').title = t('history_btn'); document.querySelector('a[href="/video/"]').title = t('video_btn');
+      $('memoryBtn').title = t('memory_btn'); $('newChat').title = t('new_btn'); $('historyBtn').title = t('history_btn'); $('installBtn').title = t('install_btn'); document.querySelector('a[href="/video/"]').title = t('video_btn');
       document.querySelectorAll('[data-i18n-ph]').forEach((el) => (el.placeholder = t(el.dataset.i18nPh)));
       document.querySelectorAll('[data-i18n-title]').forEach((el) => (el.title = t(el.dataset.i18nTitle)));
       $('langSelect').title = t('language');
@@ -702,6 +711,21 @@
     sel.append(top, rest);
     sel.value = lang;
     sel.onchange = () => { lang = sel.value; localStorage.setItem(KEYS.lang, lang); stopSpeaking(); applyLang(); };
+
+    // ---------- نصب Amy مثل اپ روی گوشی ----------
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let installPrompt = null;
+    // اندروید و کروم: مرورگر خودش اجازه‌ی نصب را می‌دهد و ما دکمه را نشان می‌دهیم
+    addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; $('installBtn').hidden = false; });
+    addEventListener('appinstalled', () => { installPrompt = null; $('installBtn').hidden = true; toast(t('installed')); });
+    // آیفون دکمه‌ی خودکار ندارد؛ راهنما نشان می‌دهیم
+    if (isIOS && !standalone) $('installBtn').hidden = false;
+    $('installBtn').onclick = async () => {
+      if (installPrompt) { installPrompt.prompt(); await installPrompt.userChoice.catch(() => {}); installPrompt = null; $('installBtn').hidden = true; }
+      else toast(t('install_ios'));
+    };
 
     renderChat(); applyLang(); input.focus();
   })();
