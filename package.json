@@ -1,9 +1,9 @@
 {
-  "name": "amy-ai",
+  "name": "amifit-ai",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Amy - دستیار چت هوش مصنوعی فارسی",
+  "description": "Amifit - دستیار چت هوش مصنوعی فارسی",
   "scripts": {
     "start": "node server.js",
     "test": "node --test"

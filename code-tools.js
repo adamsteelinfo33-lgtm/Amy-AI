@@ -1,4 +1,4 @@
-// ابزارهای کد برای جواب‌های Amy: رنگ‌بندی همه‌ی زبان‌های برنامه‌نویسی، کپی، دانلود و اجرا.
+// ابزارهای کد برای جواب‌های Amifit: رنگ‌بندی همه‌ی زبان‌های برنامه‌نویسی، کپی، دانلود و اجرا.
 // اجرا کاملاً داخل مرورگر و جدا از صفحه انجام می‌شود (Web Worker یا iframe ایزوله)، پس امن و رایگان است.
 (() => {
   const HLJS = 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11';
@@ -193,7 +193,7 @@
           const runBtn = button(t('code_preview'), () => {
             output.innerHTML = ''; output.style.display = 'block'; output.classList.add('preview');
             const f = document.createElement('iframe');
-            f.setAttribute('sandbox', 'allow-scripts'); // ایزوله: بدون دسترسی به صفحه‌ی Amy
+            f.setAttribute('sandbox', 'allow-scripts'); // ایزوله: بدون دسترسی به صفحه‌ی Amifit
             f.srcdoc = getCode();
             output.appendChild(f);
           });

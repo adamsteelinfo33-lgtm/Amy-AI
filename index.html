@@ -3,14 +3,19 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Amy AI</title>
+  <title>Amifit AI</title>
+  <link rel="canonical" href="https://amifitai.com/" />
+  <meta name="description" content="Amifit AI - دستیار هوش مصنوعی شخصی شما" />
+  <meta property="og:title" content="Amifit AI" />
+  <meta property="og:url" content="https://amifitai.com/" />
+  <meta property="og:image" content="https://amifitai.com/icons/icon-512.png" />
   <meta name="theme-color" content="#6d4aff" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/icons/icon-180.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Amy" />
+  <meta name="apple-mobile-web-app-title" content="Amifit" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -169,7 +174,7 @@
   <header>
     <div class="logo">A</div>
     <div class="brand">
-      <h1>Amy AI</h1>
+      <h1>Amifit AI</h1>
       <div class="sub" id="status"></div>
     </div>
     <div class="spacer"></div>
@@ -249,7 +254,7 @@
     const LANGS = window.AMY_LANGS;               // زبان‌هایی که ترجمه‌ی دستی دارند
     const ALL = new Set([...Object.keys(LANGS), ...window.AMY_ALL_LANGS]); // همه‌ی زبان‌های دنیا
     const RTL = new Set(window.AMY_RTL);
-    const UI_CACHE = 'amy.ui.v3.';                 // ترجمه‌های خودکار رابط، به تفکیک زبان
+    const UI_CACHE = 'amy.ui.v4.';                 // ترجمه‌های خودکار رابط، به تفکیک زبان
     // اسم زبان به خط خودش (اگر مرورگر داده‌اش را دارد) و به انگلیسی
     const englishName = (code) => {
       try { return new Intl.DisplayNames(['en'], { type: 'language', fallback: 'none' }).of(code) || window.AMY_EXTRA_NAMES[code] || null; } catch { return window.AMY_EXTRA_NAMES[code] || null; }
@@ -712,7 +717,7 @@
     sel.value = lang;
     sel.onchange = () => { lang = sel.value; localStorage.setItem(KEYS.lang, lang); stopSpeaking(); applyLang(); };
 
-    // ---------- نصب Amy مثل اپ روی گوشی ----------
+    // ---------- نصب Amifit مثل اپ روی گوشی ----------
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
     const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

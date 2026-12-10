@@ -15,10 +15,10 @@ const req = (body) => new Request('http://x/api/chat', { method: 'POST', body: J
 
 test('streams text from an OpenAI-compatible provider', async () => {
   let sent;
-  const fakeFetch = async (url, init) => { sent = { url, body: JSON.parse(init.body), auth: init.headers.authorization }; return sse(['سلام', '، من Amy ', 'هستم']); };
+  const fakeFetch = async (url, init) => { sent = { url, body: JSON.parse(init.body), auth: init.headers.authorization }; return sse(['سلام', '، من Amifit ', 'هستم']); };
   const res = await handleChat(req({ messages: [{ role: 'user', content: 'سلام' }], memory: { facts: ['اسم کاربر موسی است'], rules: ['کوتاه جواب بده'] } }), env, fakeFetch);
   assert.equal(res.status, 200);
-  assert.equal(await res.text(), 'سلام، من Amy هستم');
+  assert.equal(await res.text(), 'سلام، من Amifit هستم');
   assert.equal(sent.url, 'https://api.groq.com/openai/v1/chat/completions');
   assert.equal(sent.auth, 'Bearer test-key');
   assert.equal(sent.body.model, 'llama-3.3-70b-versatile');
@@ -77,14 +77,14 @@ test('UI strings are translated by the model and validated', async () => {
   const fakeFetch = async (url, init) => {
     const body = JSON.parse(init.body);
     assert.match(body.messages[0].content, /Swahili/);
-    return Response.json({ choices: [{ message: { content: '```json\n{"add":"Ongeza","learned":"Amy amejifunza","sugg":["a","b"],"evil":"x"}\n```' } }] });
+    return Response.json({ choices: [{ message: { content: '```json\n{"add":"Ongeza","learned":"Amifit amejifunza","sugg":["a","b"],"evil":"x"}\n```' } }] });
   };
-  const req = new Request('http://x/api/translate', { method: 'POST', body: JSON.stringify({ lang: 'sw', strings: { add: 'Add', learned: 'Amy learned {n}', sugg: ['A', 'B'] } }) });
+  const req = new Request('http://x/api/translate', { method: 'POST', body: JSON.stringify({ lang: 'sw', strings: { add: 'Add', learned: 'Amifit learned {n}', sugg: ['A', 'B'] } }) });
   const res = await handleTranslate(req, env, fakeFetch);
   assert.equal(res.status, 200);
   const { strings } = await res.json();
   assert.equal(strings.add, 'Ongeza');
-  assert.equal(strings.learned, 'Amy learned {n}'); // placeholder lost -> keep English
+  assert.equal(strings.learned, 'Amifit learned {n}'); // placeholder lost -> keep English
   assert.deepEqual(strings.sugg, ['a', 'b']);
   assert.equal(strings.evil, undefined);
 });
