@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>آمی | ادیتور ویدئو</title>
-<meta name="claude:search" content="آمی یک ادیتور ویدئوی حرفه‌ای تحت وب با رابط فارسی است. ویدئو، عکس و صدا را وارد می‌کنید، روی تایم‌لاین چندلایه برش می‌زنید، متن، فیلتر، انتقال و افکت اضافه می‌کنید و خروجی MP4 یا WebM می‌گیرید. یک دستیار هوش مصنوعی داخلی می‌تواند تایم‌لاین را ویرایش کند و برای اپ افکت جدید با کد بنویسد. شبیه ادیتورهای ویدئویی دسکتاپ با تم تیره.">
+<title>Amifit Video | ادیتور ویدئو</title>
+<meta name="claude:search" content="Amifit Video یک ادیتور ویدئوی حرفه‌ای تحت وب با رابط فارسی است. ویدئو، عکس و صدا را وارد می‌کنید، روی تایم‌لاین چندلایه برش می‌زنید، متن، فیلتر، انتقال و افکت اضافه می‌کنید و خروجی MP4 یا WebM می‌گیرید. یک دستیار هوش مصنوعی داخلی می‌تواند تایم‌لاین را ویرایش کند و برای اپ افکت جدید با کد بنویسد. شبیه ادیتورهای ویدئویی دسکتاپ با تم تیره.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Lalezar&family=Noto+Naskh+Arabic:wght@500;700&family=Noto+Nastaliq+Urdu:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -151,13 +151,14 @@ h3{margin:0 0 4px;font-size:15px}
 }
 #updBar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;display:flex;gap:8px;align-items:center;background:#1d2230;border:1px solid #ff4d42;border-radius:12px;padding:8px 12px;box-shadow:0 8px 30px #0008;font-size:13px}
 #updBar button{white-space:nowrap}
+.brand{white-space:nowrap;flex:none}.brand b{flex:none}@media(max-width:480px){.brand{font-size:14px}#amyLink{display:none!important}}
 @media(max-width:800px){#updBar{bottom:64px;width:calc(100% - 24px)}#updBar span{flex:1}}
 </style>
 </head>
 <body data-tab="media">
 <div id="app">
   <header>
-    <div class="brand"><b>آ</b>آمی</div>
+    <div class="brand"><b>A</b>Amifit Video</div>
     <button class="ver" id="verBtn" title="تازه‌های این نسخه"></button>
     <a class="ver" id="amyLink" href="/" hidden style="text-decoration:none;color:var(--mut)">گفتگو با Amy AI</a>
     <span class="sp"></span>
@@ -208,7 +209,7 @@ h3{margin:0 0 4px;font-size:15px}
       <div class="tp" id="tmpl"></div>
     </div>
     <div class="pane" id="p-sfx">
-      <p class="mut">صداهای اختصاصی آمی، همه همین‌جا با موتور صوتی خود اپ ساخته می‌شوند و آزاد از حق نشرند. «افزودن» صدا را در محل نشانگر روی لاین صدا می‌گذارد.</p>
+      <p class="mut">صداهای اختصاصی Amifit Video، همه همین‌جا با موتور صوتی خود اپ ساخته می‌شوند و آزاد از حق نشرند. «افزودن» صدا را در محل نشانگر روی لاین صدا می‌گذارد.</p>
       <div class="fxl" id="sfxl"></div>
     </div>
     <div class="pane" id="p-fx">
@@ -308,8 +309,8 @@ h3{margin:0 0 4px;font-size:15px}
 
 <script>
 {
-const APP_VER='0.3.0';
-const NEWS=['۹ انتقال حرفه‌ای برای ورود و خروج کلیپ‌ها: کشویی، زوم، پرده، تار به واضح، چرخشی و فلاش','کم شدن خودکار موسیقی زیر صدای گوینده (داکینگ)','به‌روزرسانی خودکار: وقتی نسخه‌ی تازه منتشر شود، خود برنامه خبر می‌دهد','نصب آمی مثل یک اپ روی گوشی و کامپیوتر، با کار آفلاین','پشتیبانی از رمز ورود Amy AI برای گوینده، زیرنویس و دستیار','صداگذاری با هوش مصنوعی: ۳۰ گوینده طبیعی، ۱۱ لحن و خواندن به ۱۹ زبان','زیرنویس خودکار با ترجمه به زبان دلخواه','کی‌فریم برای حرکت، زوم، چرخش، شفافیت و صدا','۶ قالب آماده: استوری، ریلز، تیزر، ولاگ، معرفی محصول و اینترو','چرخش کلیپ‌ها و متن','اتصال واقعی به Amy AI (از طریق /api/chat همان سایت)','نسخه اول آمی: تایم‌لاین چندلایه، برش، متن متحرک، فیلتر رنگ، محوشدن، سرعت و صدا','سیستم افزونه افکت با ۷ افکت آماده','دستیار هوشمند که تایم‌لاین را ویرایش می‌کند و افکت تازه با کد می‌نویسد','خروجی MP4 یا WebM در کیفیت ۷۲۰ و ۱۰۸۰','ذخیره خودکار پروژه در همین مرورگر'];
+const APP_VER='0.3.1';
+const NEWS=['نام برنامه به Amifit Video تغییر کرد','۹ انتقال حرفه‌ای برای ورود و خروج کلیپ‌ها: کشویی، زوم، پرده، تار به واضح، چرخشی و فلاش','کم شدن خودکار موسیقی زیر صدای گوینده (داکینگ)','به‌روزرسانی خودکار: وقتی نسخه‌ی تازه منتشر شود، خود برنامه خبر می‌دهد','نصب Amifit Video مثل یک اپ روی گوشی و کامپیوتر، با کار آفلاین','پشتیبانی از رمز ورود Amy AI برای گوینده، زیرنویس و دستیار','صداگذاری با هوش مصنوعی: ۳۰ گوینده طبیعی، ۱۱ لحن و خواندن به ۱۹ زبان','زیرنویس خودکار با ترجمه به زبان دلخواه','کی‌فریم برای حرکت، زوم، چرخش، شفافیت و صدا','۶ قالب آماده: استوری، ریلز، تیزر، ولاگ، معرفی محصول و اینترو','چرخش کلیپ‌ها و متن','اتصال واقعی به Amy AI (از طریق /api/chat همان سایت)','نسخه اول: تایم‌لاین چندلایه، برش، متن متحرک، فیلتر رنگ، محوشدن، سرعت و صدا','سیستم افزونه افکت با ۷ افکت آماده','دستیار هوشمند که تایم‌لاین را ویرایش می‌کند و افکت تازه با کد می‌نویسد','خروجی MP4 یا WebM در کیفیت ۷۲۰ و ۱۰۸۰','ذخیره خودکار پروژه در همین مرورگر'];
 const $=s=>document.querySelector(s);
 const fa=s=>String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -800,7 +801,7 @@ async function makeVoice(o){let text=o.text.trim();if(!text)throw{message:'مت�
 function renderVoices(){const L=[...VOICES.map(([id,g,d])=>({id,g,d})),...extraVoices.map(v=>({id:v.id,g:/female|woman/i.test(v.labels?.gender||'')?'f':/male|man/i.test(v.labels?.gender||'')?'m':'',d:'ElevenLabs'+(v.labels?.accent?' · '+v.labels.accent:'')}))].filter(v=>voG==='all'||v.g===voG);
  $('#voList').innerHTML=L.map(v=>`<div class="vi${v.id===voSel?' on':''}" data-v="${esc(v.id)}"><b>${esc(voiceName(v.id))}</b><span class="mut">${v.g==='f'?'زن':v.g==='m'?'مرد':''}${v.g?' · ':''}${esc(v.d)}</span><button class="ic" data-vp="${esc(v.id)}" title="شنیدن نمونه"><svg class="i f"><use href="#i-play"/></svg></button></div>`).join('')}
 const sampleCache={};
-async function previewVoice(id,btn){btn.disabled=true;try{let url=sampleCache[id];if(!url){const r=await api('/api/tts',{text:'سلام! من گوینده‌ی آمی هستم. این نمونه‌ای از صدای من است.',voice:id},true);url=sampleCache[id]=URL.createObjectURL(await r.blob())}if(prevAudio)prevAudio.pause();prevAudio=new Audio(url);await prevAudio.play()}catch(e){toast(errText(e))}finally{btn.disabled=false}}
+async function previewVoice(id,btn){btn.disabled=true;try{let url=sampleCache[id];if(!url){const r=await api('/api/tts',{text:'سلام! من گوینده‌ی Amifit Video هستم. این نمونه‌ای از صدای من است.',voice:id},true);url=sampleCache[id]=URL.createObjectURL(await r.blob())}if(prevAudio)prevAudio.pause();prevAudio=new Audio(url);await prevAudio.play()}catch(e){toast(errText(e))}finally{btn.disabled=false}}
 $('#voLang').innerHTML=LANGS.map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
 $('#subLang').innerHTML=LANGS.map(([v,n])=>`<option value="${v}">${v?n:'همان زبان گفتار'}</option>`).join('');
 $('#voStyle').innerHTML=STYLES.map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
@@ -879,7 +880,7 @@ function projSummary(){return JSON.stringify({aspect,duration:+total().toFixed(2
  clips:clips.map(c=>{const o={id:c.id,kind:c.kind,track:c.track,start:+c.start.toFixed(2),dur:+c.dur.toFixed(2)};if(c.kind==='text')Object.assign(o,{text:c.text,size:c.size,color:c.color,anim:c.anim,tx:c.tx,ty:c.ty,bg:c.bg});
   if(c.mediaId)o.name=media[c.mediaId]?.name;if(c.kind==='fx')Object.assign(o,{plugin:c.plug,params:c.p});if(c.kind==='video'||c.kind==='audio')Object.assign(o,{speed:c.speed,vol:c.vol});if(c.fi||c.fo)Object.assign(o,{fi:c.fi,fo:c.fo,ti:c.ti,to:c.to});if(c.duck)o.duck=true;return o}),
  plugins:Object.values(plugins).map(p=>({id:p.id,name:p.name,params:(p.params||[]).map(q=>q.k)}))})}
-const RULES=`You are the built-in AI of "Amy", a browser video editor (HTML canvas). The user writes Persian; write "reply" in friendly, short Persian.
+const RULES=`You are the built-in AI of "Amifit Video", a browser video editor (HTML canvas). The user writes Persian; write "reply" in friendly, short Persian.
 You get the project as JSON and the user's request. Reply with ONLY one JSON object:
 {"reply":"...","ops":[...],"plugin":null}
 OPS (applied in order, all undoable). Times are seconds.
@@ -966,7 +967,7 @@ function applyOps(ops){save();let n=0;for(const o of ops){try{
 /* ---------- self-update & install ---------- */
 const hosted=!window.claude&&location.protocol.startsWith('http');let updShown=false,updLast=0;
 function showUpd(v){if(updShown)return;updShown=true;const b=document.createElement('div');b.id='updBar';
- b.innerHTML=`<span>نسخه‌ی تازه‌ی آمی (${esc(v)}) آماده است.</span><button id="updGo">به‌روزرسانی</button><button id="updX" class="ic" title="بعداً">✕</button>`;document.body.appendChild(b);
+ b.innerHTML=`<span>نسخه‌ی تازه‌ی Amifit Video (${esc(v)}) آماده است.</span><button id="updGo">به‌روزرسانی</button><button id="updX" class="ic" title="بعداً">✕</button>`;document.body.appendChild(b);
  $('#updGo').onclick=()=>{try{persist()}catch(e){}setTimeout(()=>location.reload(),500)};$('#updX').onclick=()=>b.remove()}
 function checkUpdate(){if(!hosted||updShown||Date.now()-updLast<60e3)return;updLast=Date.now();
  fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/APP_VER='([\d.]+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}).catch(()=>{})}
@@ -981,7 +982,7 @@ async function demo(){
  const recs=[{id:'demo1',name:'نمونه - غروب.jpg',type:'image',blob:a},{id:'demo2',name:'نمونه - دریا.jpg',type:'image',blob:b},{id:'demo3',name:'نمونه - جنگل.jpg',type:'image',blob:c}];
  for(const r of recs){await addMedia(r);idbPut('media',r)}
  clips=[mkClip({kind:'image',mediaId:'demo1',track:'v1',start:0,dur:4,kb:true,fi:.6}),mkClip({kind:'image',mediaId:'demo2',track:'v1',start:4,dur:4,kb:true,fi:.5}),mkClip({kind:'image',mediaId:'demo3',track:'v1',start:8,dur:4,kb:true,fi:.5,fo:.8}),
-  mkClip({kind:'text',track:'t',start:.4,dur:3.2,text:'به آمی خوش آمدید',size:92,anim:'pop',ty:.42,fo:.4}),
+  mkClip({kind:'text',track:'t',start:.4,dur:3.2,text:'به Amifit Video خوش آمدید',size:92,anim:'pop',ty:.42,fo:.4}),
   mkClip({kind:'text',track:'t',start:4.5,dur:3,text:'این یک پروژه نمونه است\nفایل‌های خودتان را وارد کنید',size:42,bold:false,anim:'up',ty:.84,bg:'rgba(0,0,0,.55)',fo:.3}),
   mkClip({kind:'text',track:'t',start:8.5,dur:3.2,text:'برش بزنید، متن بگذارید، خروجی بگیرید',size:50,anim:'type',ty:.5,fo:.4})];
  const l=addFx('letterbox',0,12);l.p.size=.1;
