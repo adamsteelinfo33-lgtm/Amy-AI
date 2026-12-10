@@ -6,6 +6,8 @@ window.AMY_LANGS = {
   fa: {
     name: 'فارسی', english: 'Persian', speech: 'fa-IR', dir: 'rtl',
     t: {
+      code_copy: 'کپی', code_copied: 'کپی شد ✓', code_download: 'دانلود', code_run: '▶ اجرا', code_running: 'در حال اجرا…', code_loading_py: 'در حال آماده کردن پایتون (بار اول چند ثانیه طول می‌کشد)…', code_output: 'خروجی', code_no_output: '(بدون خروجی)', code_timeout: 'اجرا خیلی طول کشید و متوقف شد.', code_preview: '▶ پیش‌نمایش',
+      gate_title: 'به Amy خوش آمدید', gate_hint: 'برای استفاده، رمز ورودی را که صاحب برنامه به شما داده وارد کنید.', gate_wrong: 'رمز اشتباه بود، دوباره امتحان کنید.', gate_enter: 'ورود',
       status_idle: 'دستیار هوشمند شما', status_thinking: 'در حال فکر کردن…', status_listening: 'دارم گوش می‌دهم…',
       voice_off: '🔈 صدا', voice_on: '🔊 صدا روشن', voice_title: 'جواب صوتی', memory_btn: '🧠 حافظه', new_btn: '＋ جدید', video_btn: '🎬 ویدئو',
       mic_title: 'حرف بزنید', send_title: 'ارسال', placeholder: 'به Amy پیام بدهید…', language: 'زبان',
@@ -28,6 +30,8 @@ window.AMY_LANGS = {
   en: {
     name: 'English', english: 'English', speech: 'en-US', dir: 'ltr',
     t: {
+      code_copy: 'Copy', code_copied: 'Copied ✓', code_download: 'Download', code_run: '▶ Run', code_running: 'Running…', code_loading_py: 'Loading Python (first time takes a few seconds)…', code_output: 'Output', code_no_output: '(no output)', code_timeout: 'Execution took too long and was stopped.', code_preview: '▶ Preview',
+      gate_title: 'Welcome to Amy', gate_hint: 'Enter the access code the owner of this app gave you.', gate_wrong: 'Wrong code, please try again.', gate_enter: 'Enter',
       status_idle: 'Your smart assistant', status_thinking: 'Thinking…', status_listening: 'Listening…',
       voice_off: '🔈 Voice', voice_on: '🔊 Voice on', voice_title: 'Spoken replies', memory_btn: '🧠 Memory', new_btn: '＋ New', video_btn: '🎬 Video',
       mic_title: 'Speak', send_title: 'Send', placeholder: 'Message Amy…', language: 'Language',
@@ -50,6 +54,8 @@ window.AMY_LANGS = {
   de: {
     name: 'Deutsch', english: 'German', speech: 'de-DE', dir: 'ltr',
     t: {
+      code_copy: 'Kopieren', code_copied: 'Kopiert ✓', code_download: 'Herunterladen', code_run: '▶ Ausführen', code_running: 'Läuft…', code_loading_py: 'Python wird geladen (beim ersten Mal einige Sekunden)…', code_output: 'Ausgabe', code_no_output: '(keine Ausgabe)', code_timeout: 'Die Ausführung dauerte zu lange und wurde gestoppt.', code_preview: '▶ Vorschau',
+      gate_title: 'Willkommen bei Amy', gate_hint: 'Gib den Zugangscode ein, den du vom Besitzer der App bekommen hast.', gate_wrong: 'Falscher Code, bitte erneut versuchen.', gate_enter: 'Weiter',
       status_idle: 'Deine smarte Assistentin', status_thinking: 'Denke nach…', status_listening: 'Ich höre zu…',
       voice_off: '🔈 Stimme', voice_on: '🔊 Stimme an', voice_title: 'Gesprochene Antworten', memory_btn: '🧠 Gedächtnis', new_btn: '＋ Neu', video_btn: '🎬 Video',
       mic_title: 'Sprechen', send_title: 'Senden', placeholder: 'Nachricht an Amy…', language: 'Sprache',
@@ -72,6 +78,8 @@ window.AMY_LANGS = {
   ar: {
     name: 'العربية', english: 'Arabic', speech: 'ar-SA', dir: 'rtl',
     t: {
+      code_copy: 'نسخ', code_copied: 'تم النسخ ✓', code_download: 'تنزيل', code_run: '▶ تشغيل', code_running: 'جارٍ التشغيل…', code_loading_py: 'جارٍ تحميل بايثون (تستغرق المرة الأولى بضع ثوانٍ)…', code_output: 'المخرجات', code_no_output: '(لا توجد مخرجات)', code_timeout: 'استغرق التشغيل وقتاً طويلاً فتم إيقافه.', code_preview: '▶ معاينة',
+      gate_title: 'مرحباً بك في Amy', gate_hint: 'أدخل رمز الدخول الذي أعطاك إياه صاحب التطبيق.', gate_wrong: 'الرمز غير صحيح، حاول مرة أخرى.', gate_enter: 'دخول',
       status_idle: 'مساعدتك الذكية', status_thinking: 'أفكر…', status_listening: 'أستمع إليك…',
       voice_off: '🔈 الصوت', voice_on: '🔊 الصوت مفعّل', voice_title: 'ردود صوتية', memory_btn: '🧠 الذاكرة', new_btn: '＋ جديد', video_btn: '🎬 فيديو',
       mic_title: 'تحدّث', send_title: 'إرسال', placeholder: 'اكتب رسالة إلى Amy…', language: 'اللغة',
@@ -94,6 +102,8 @@ window.AMY_LANGS = {
   tr: {
     name: 'Türkçe', english: 'Turkish', speech: 'tr-TR', dir: 'ltr',
     t: {
+      code_copy: 'Kopyala', code_copied: 'Kopyalandı ✓', code_download: 'İndir', code_run: '▶ Çalıştır', code_running: 'Çalışıyor…', code_loading_py: 'Python yükleniyor (ilk seferde birkaç saniye sürer)…', code_output: 'Çıktı', code_no_output: '(çıktı yok)', code_timeout: 'Çalıştırma çok uzun sürdü ve durduruldu.', code_preview: '▶ Önizleme',
+      gate_title: 'Amy’ye hoş geldin', gate_hint: 'Uygulamanın sahibinin sana verdiği erişim kodunu gir.', gate_wrong: 'Kod yanlış, tekrar dene.', gate_enter: 'Giriş',
       status_idle: 'Akıllı asistanın', status_thinking: 'Düşünüyorum…', status_listening: 'Dinliyorum…',
       voice_off: '🔈 Ses', voice_on: '🔊 Ses açık', voice_title: 'Sesli yanıtlar', memory_btn: '🧠 Hafıza', new_btn: '＋ Yeni', video_btn: '🎬 Video',
       mic_title: 'Konuş', send_title: 'Gönder', placeholder: 'Amy’ye mesaj yaz…', language: 'Dil',
@@ -116,6 +126,8 @@ window.AMY_LANGS = {
   fr: {
     name: 'Français', english: 'French', speech: 'fr-FR', dir: 'ltr',
     t: {
+      code_copy: 'Copier', code_copied: 'Copié ✓', code_download: 'Télécharger', code_run: '▶ Exécuter', code_running: 'Exécution…', code_loading_py: 'Chargement de Python (quelques secondes la première fois)…', code_output: 'Sortie', code_no_output: '(aucune sortie)', code_timeout: 'L’exécution a pris trop de temps et a été arrêtée.', code_preview: '▶ Aperçu',
+      gate_title: 'Bienvenue sur Amy', gate_hint: 'Saisis le code d’accès que le propriétaire de l’app t’a donné.', gate_wrong: 'Code incorrect, réessaie.', gate_enter: 'Entrer',
       status_idle: 'Ton assistante intelligente', status_thinking: 'Je réfléchis…', status_listening: 'Je t’écoute…',
       voice_off: '🔈 Voix', voice_on: '🔊 Voix activée', voice_title: 'Réponses vocales', memory_btn: '🧠 Mémoire', new_btn: '＋ Nouveau', video_btn: '🎬 Vidéo',
       mic_title: 'Parler', send_title: 'Envoyer', placeholder: 'Écris à Amy…', language: 'Langue',
@@ -138,6 +150,8 @@ window.AMY_LANGS = {
   es: {
     name: 'Español', english: 'Spanish', speech: 'es-ES', dir: 'ltr',
     t: {
+      code_copy: 'Copiar', code_copied: 'Copiado ✓', code_download: 'Descargar', code_run: '▶ Ejecutar', code_running: 'Ejecutando…', code_loading_py: 'Cargando Python (la primera vez tarda unos segundos)…', code_output: 'Salida', code_no_output: '(sin salida)', code_timeout: 'La ejecución tardó demasiado y se detuvo.', code_preview: '▶ Vista previa',
+      gate_title: 'Bienvenido a Amy', gate_hint: 'Introduce el código de acceso que te dio el dueño de la app.', gate_wrong: 'Código incorrecto, inténtalo de nuevo.', gate_enter: 'Entrar',
       status_idle: 'Tu asistente inteligente', status_thinking: 'Pensando…', status_listening: 'Te escucho…',
       voice_off: '🔈 Voz', voice_on: '🔊 Voz activada', voice_title: 'Respuestas habladas', memory_btn: '🧠 Memoria', new_btn: '＋ Nuevo', video_btn: '🎬 Vídeo',
       mic_title: 'Hablar', send_title: 'Enviar', placeholder: 'Escribe a Amy…', language: 'Idioma',
@@ -160,6 +174,8 @@ window.AMY_LANGS = {
   it: {
     name: 'Italiano', english: 'Italian', speech: 'it-IT', dir: 'ltr',
     t: {
+      code_copy: 'Copia', code_copied: 'Copiato ✓', code_download: 'Scarica', code_run: '▶ Esegui', code_running: 'In esecuzione…', code_loading_py: 'Caricamento di Python (la prima volta richiede qualche secondo)…', code_output: 'Output', code_no_output: '(nessun output)', code_timeout: 'L’esecuzione è durata troppo ed è stata interrotta.', code_preview: '▶ Anteprima',
+      gate_title: 'Benvenuto su Amy', gate_hint: 'Inserisci il codice di accesso che ti ha dato il proprietario dell’app.', gate_wrong: 'Codice errato, riprova.', gate_enter: 'Entra',
       status_idle: 'La tua assistente intelligente', status_thinking: 'Sto pensando…', status_listening: 'Ti ascolto…',
       voice_off: '🔈 Voce', voice_on: '🔊 Voce attiva', voice_title: 'Risposte vocali', memory_btn: '🧠 Memoria', new_btn: '＋ Nuova', video_btn: '🎬 Video',
       mic_title: 'Parla', send_title: 'Invia', placeholder: 'Scrivi ad Amy…', language: 'Lingua',
@@ -182,6 +198,8 @@ window.AMY_LANGS = {
   ru: {
     name: 'Русский', english: 'Russian', speech: 'ru-RU', dir: 'ltr',
     t: {
+      code_copy: 'Копировать', code_copied: 'Скопировано ✓', code_download: 'Скачать', code_run: '▶ Запустить', code_running: 'Выполняется…', code_loading_py: 'Загрузка Python (в первый раз занимает несколько секунд)…', code_output: 'Вывод', code_no_output: '(нет вывода)', code_timeout: 'Выполнение заняло слишком много времени и было остановлено.', code_preview: '▶ Просмотр',
+      gate_title: 'Добро пожаловать в Amy', gate_hint: 'Введи код доступа, который дал тебе владелец приложения.', gate_wrong: 'Неверный код, попробуй ещё раз.', gate_enter: 'Войти',
       status_idle: 'Твоя умная помощница', status_thinking: 'Думаю…', status_listening: 'Слушаю…',
       voice_off: '🔈 Голос', voice_on: '🔊 Голос вкл.', voice_title: 'Голосовые ответы', memory_btn: '🧠 Память', new_btn: '＋ Новый', video_btn: '🎬 Видео',
       mic_title: 'Говорить', send_title: 'Отправить', placeholder: 'Напиши Amy…', language: 'Язык',
@@ -204,6 +222,8 @@ window.AMY_LANGS = {
   zh: {
     name: '中文', english: 'Chinese (Simplified)', speech: 'zh-CN', dir: 'ltr',
     t: {
+      code_copy: '复制', code_copied: '已复制 ✓', code_download: '下载', code_run: '▶ 运行', code_running: '运行中…', code_loading_py: '正在加载 Python（首次需要几秒钟）…', code_output: '输出', code_no_output: '（无输出）', code_timeout: '运行时间过长，已停止。', code_preview: '▶ 预览',
+      gate_title: '欢迎使用 Amy', gate_hint: '请输入应用所有者给你的访问码。', gate_wrong: '访问码错误，请重试。', gate_enter: '进入',
       status_idle: '你的智能助手', status_thinking: '思考中…', status_listening: '正在聆听…',
       voice_off: '🔈 语音', voice_on: '🔊 语音已开', voice_title: '语音回复', memory_btn: '🧠 记忆', new_btn: '＋ 新对话', video_btn: '🎬 视频',
       mic_title: '说话', send_title: '发送', placeholder: '给 Amy 发消息…', language: '语言',
@@ -223,4 +243,43 @@ window.AMY_LANGS = {
       stt_error: '语音识别出错：', empty_reply: '没有收到回复，请重试。', server_error: '服务器错误',
     },
   },
+};
+
+// ---------- همه‌ی زبان‌های دنیا ----------
+// کدهای ISO 639 (به‌علاوه‌ی چند زبان پرکاربرد سه‌حرفی). اسم بومی هر زبان را مرورگر خودش می‌سازد (Intl.DisplayNames).
+// متن رابط برای زبان‌هایی که بالا ترجمه نشده‌اند، یک بار با هوش مصنوعی ترجمه و در مرورگر ذخیره می‌شود.
+window.AMY_ALL_LANGS = (
+  'aa ab af ak am an ar as av ay az ba be bg bi bm bn bo br bs ca ce ch co cr cs cu cv cy da de dv dz ee el en eo es et eu ' +
+  'fa ff fi fj fo fr fy ga gd gl gn gu gv ha he hi ho hr ht hu hy hz ia id ie ig ii ik io is it iu ja jv ka kg ki kj kk kl km ' +
+  'kn ko kr ks ku kv kw ky la lb lg li ln lo lt lu lv mg mh mi mk ml mn mr ms mt my na nb nd ne ng nl nn no nr nv ny oc oj om ' +
+  'or os pa pi pl ps pt qu rm rn ro ru rw sa sc sd se sg si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti tk tl tn to tr ' +
+  'ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo za zh zu ' +
+  'ckb haw fil ceb hmn yue nds gsw sco ast kab tzm bal luo kam mfe pcm sat mni doi kok mai bho'
+).split(' ');
+
+// خط‌های راست‌به‌چپ
+window.AMY_RTL = ['ar', 'fa', 'he', 'ur', 'ps', 'sd', 'ug', 'yi', 'dv', 'ckb', 'ks', 'bal'];
+
+// کد گفتار مرورگر برای زبان‌هایی که فقط کد دوحرفی کافی نیست
+window.AMY_SPEECH = {
+  en: 'en-US', pt: 'pt-BR', es: 'es-ES', zh: 'zh-CN', yue: 'zh-HK', ar: 'ar-SA', hi: 'hi-IN', bn: 'bn-IN', ur: 'ur-PK',
+  ja: 'ja-JP', ko: 'ko-KR', id: 'id-ID', ms: 'ms-MY', sw: 'sw-KE', nl: 'nl-NL', sv: 'sv-SE', nb: 'nb-NO', no: 'nb-NO',
+  da: 'da-DK', fi: 'fi-FI', pl: 'pl-PL', uk: 'uk-UA', he: 'he-IL', el: 'el-GR', cs: 'cs-CZ', ro: 'ro-RO', hu: 'hu-HU',
+  th: 'th-TH', vi: 'vi-VN', ta: 'ta-IN', te: 'te-IN', ml: 'ml-IN', kn: 'kn-IN', mr: 'mr-IN', gu: 'gu-IN', pa: 'pa-IN',
+  fil: 'fil-PH', tl: 'fil-PH', af: 'af-ZA', zu: 'zu-ZA', am: 'am-ET', ka: 'ka-GE', hy: 'hy-AM', az: 'az-AZ', kk: 'kk-KZ',
+  uz: 'uz-UZ', sr: 'sr-RS', hr: 'hr-HR', bg: 'bg-BG', sk: 'sk-SK', sl: 'sl-SI', lt: 'lt-LT', lv: 'lv-LV', et: 'et-EE',
+  ca: 'ca-ES', eu: 'eu-ES', gl: 'gl-ES', is: 'is-IS', ne: 'ne-NP', si: 'si-LK', km: 'km-KH', lo: 'lo-LA', my: 'my-MM',
+  mn: 'mn-MN', ps: 'ps-AF', so: 'so-SO', jv: 'jv-ID', su: 'su-ID', cy: 'cy-GB', ga: 'ga-IE', mk: 'mk-MK', sq: 'sq-AL', bs: 'bs-BA',
+};
+
+// اسم انگلیسی زبان‌هایی که بعضی مرورگرها اسمشان را نمی‌دانند
+window.AMY_EXTRA_NAMES = {
+  aa: 'Afar', ab: 'Abkhazian', av: 'Avaric', ba: 'Bashkir', bi: 'Bislama', bo: 'Tibetan', ce: 'Chechen', ch: 'Chamorro',
+  cr: 'Cree', cu: 'Church Slavic', cv: 'Chuvash', dz: 'Dzongkha', ff: 'Fula', fj: 'Fijian', gv: 'Manx', ho: 'Hiri Motu',
+  hz: 'Herero', ie: 'Interlingue', ii: 'Sichuan Yi', ik: 'Inupiaq', io: 'Ido', iu: 'Inuktitut', kg: 'Kongo', ki: 'Kikuyu',
+  kj: 'Kuanyama', kl: 'Kalaallisut', kr: 'Kanuri', ks: 'Kashmiri', kv: 'Komi', kw: 'Cornish', li: 'Limburgish', lu: 'Luba-Katanga',
+  mh: 'Marshallese', na: 'Nauru', nd: 'North Ndebele', ng: 'Ndonga', nr: 'South Ndebele', nv: 'Navajo', oj: 'Ojibwa', os: 'Ossetic',
+  pi: 'Pali', rn: 'Rundi', sc: 'Sardinian', se: 'Northern Sami', sg: 'Sango', ss: 'Swati', ty: 'Tahitian', ve: 'Venda',
+  vo: 'Volapük', za: 'Zhuang', nds: 'Low German', gsw: 'Swiss German', sco: 'Scots', kab: 'Kabyle', tzm: 'Central Atlas Tamazight',
+  bal: 'Baluchi', luo: 'Luo', kam: 'Kamba', mfe: 'Morisyen', pcm: 'Nigerian Pidgin', sat: 'Santali',
 };

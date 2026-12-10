@@ -53,10 +53,24 @@
     .msg code { background: var(--accent-soft); padding: 1px 5px; border-radius: 5px; direction: ltr; unicode-bidi: embed; }
     .msg pre { background: #111; color: #eee; padding: 10px; border-radius: 8px; overflow-x: auto; direction: ltr; text-align: left; }
     .msg pre code { background: none; padding: 0; }
+    .msg pre { margin: 0; border-radius: 0; }
+    .msg pre code.hljs { padding: 0; background: transparent; }
+    .msg:has(.code-block) { max-width: 95%; }
+    .code-block { margin: 8px 0; border-radius: 10px; overflow: hidden; background: #0d1117; direction: ltr; text-align: left; }
+    .code-bar { display: flex; align-items: center; gap: 6px; padding: 4px 8px; background: #161b22; color: #c9d1d9; font-size: 12px; }
+    .code-bar .code-lang { flex: 1; font-family: ui-monospace, monospace; opacity: .8; }
+    .code-bar button { border: 1px solid #30363d; background: #21262d; color: #c9d1d9; border-radius: 6px; padding: 2px 8px; font-size: 12px; }
+    .code-bar button:disabled { opacity: .6; }
+    .code-block pre { padding: 10px 12px; background: #0d1117; color: #e6edf3; }
+    .code-output { display: none; border-top: 1px solid #30363d; padding: 8px 12px; font-family: ui-monospace, monospace; font-size: 13px; color: #e6edf3; white-space: pre-wrap; max-height: 300px; overflow: auto; }
+    .code-output .err { color: #ff7b72; }
+    .code-output .muted { color: #8b949e; }
+    .code-output.preview { padding: 0; background: #fff; max-height: none; }
+    .code-output iframe { width: 100%; height: 320px; border: 0; background: #fff; display: block; }
     .msg ul, .msg ol { margin: 4px 0; padding-inline-start: 20px; }
     html[dir=ltr] .msg.user { align-self: flex-end; }
     html[dir=ltr] .msg.assistant { align-self: flex-start; }
-    #langSelect { border: 1px solid var(--border); background: transparent; color: var(--text); border-radius: 10px; padding: 6px 6px; font-family: inherit; font-size: 14px; }
+    #langSelect { max-width: 170px; border: 1px solid var(--border); background: transparent; color: var(--text); border-radius: 10px; padding: 6px 6px; font-family: inherit; font-size: 14px; }
     #langSelect option { color: #000; }
     @media (max-width: 560px) {
       header { gap: 6px; padding: 8px 10px; }
@@ -97,6 +111,14 @@
       font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 30;
     }
     .toast.show { opacity: .92; }
+    /* صفحه‌ی رمز ورود */
+    .gate { position: fixed; inset: 0; background: var(--bg); z-index: 40; display: grid; place-items: center; padding: 20px; }
+    .gate[hidden] { display: none; }
+    .gate-box { background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 24px; width: min(360px, 100%); text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .gate-box h2 { margin: 0; font-size: 18px; } .gate-box p { margin: 0; color: var(--muted); font-size: 14px; }
+    .gate-box input { width: 100%; font: inherit; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); text-align: center; }
+    .gate-box button { width: 100%; font: inherit; padding: 10px; border: none; border-radius: 12px; background: var(--accent); color: #fff; }
+    .gate-err { color: var(--danger); font-size: 14px; }
     /* پنل حافظه */
     .drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; z-index: 20; }
     .drawer {
@@ -175,26 +197,81 @@
     </div>
   </aside>
 
+  <div class="gate" id="codeGate" hidden>
+    <form class="gate-box" id="codeForm">
+      <div class="logo">A</div>
+      <h2 data-i18n="gate_title"></h2>
+      <p data-i18n="gate_hint"></p>
+      <input id="codeInput" type="password" autocomplete="current-password" required />
+      <div class="gate-err" id="codeErr" data-i18n="gate_wrong" hidden></div>
+      <button type="submit" id="codeOk" data-i18n="gate_enter"></button>
+    </form>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script src="/i18n.js"></script>
+  <script src="/code-tools.js"></script>
   <script>
   (() => {
     const $ = (id) => document.getElementById(id);
     const KEYS = { chat: 'amy.chat', memory: 'amy.memory', voice: 'amy.voice', lang: 'amy.lang' };
-    const LANGS = window.AMY_LANGS;
+    const LANGS = window.AMY_LANGS;               // زبان‌هایی که ترجمه‌ی دستی دارند
+    const ALL = new Set([...Object.keys(LANGS), ...window.AMY_ALL_LANGS]); // همه‌ی زبان‌های دنیا
+    const RTL = new Set(window.AMY_RTL);
+    const UI_CACHE = 'amy.ui.v3.';                 // ترجمه‌های خودکار رابط، به تفکیک زبان
+    // اسم زبان به خط خودش (اگر مرورگر داده‌اش را دارد) و به انگلیسی
+    const englishName = (code) => {
+      try { return new Intl.DisplayNames(['en'], { type: 'language', fallback: 'none' }).of(code) || window.AMY_EXTRA_NAMES[code] || null; } catch { return window.AMY_EXTRA_NAMES[code] || null; }
+    };
+    const nativeName = (code) => {
+      try {
+        const dn = new Intl.DisplayNames([code], { type: 'language', fallback: 'none' });
+        if (dn.resolvedOptions().locale.split('-')[0] !== code) return englishName(code) || code;
+        const n = dn.of(code) || englishName(code) || code;
+        return n.charAt(0).toLocaleUpperCase(code) + n.slice(1);
+      } catch { return englishName(code) || code; }
+    };
+    const optionLabel = (code) => {
+      const n = nativeName(code), e = englishName(code);
+      return e && n !== e ? `${n} · ${e}` : n;
+    };
+    const dynamic = {};
+    function langInfo(code) {
+      if (LANGS[code]) return LANGS[code];
+      if (!dynamic[code]) {
+        const cached = (() => { try { return JSON.parse(localStorage.getItem(UI_CACHE + code)) || {}; } catch { return {}; } })();
+        dynamic[code] = { name: nativeName(code), speech: window.AMY_SPEECH[code] || code, dir: RTL.has(code) ? 'rtl' : 'ltr', t: cached };
+      }
+      return dynamic[code];
+    }
     const pickInitialLang = () => {
       const saved = localStorage.getItem(KEYS.lang);
-      if (saved && LANGS[saved]) return saved;
-      const nav = (navigator.language || 'fa').slice(0, 2).toLowerCase();
-      return LANGS[nav] ? nav : 'fa';
+      if (saved && ALL.has(saved)) return saved;
+      const full = (navigator.language || 'fa').toLowerCase();
+      const base = full.split('-')[0];
+      return ALL.has(base) ? base : 'fa';
     };
     let lang = pickInitialLang();
-    const L = () => LANGS[lang];
+    const L = () => langInfo(lang);
     const t = (key, n) => {
       const v = L().t[key] ?? LANGS.en.t[key] ?? key;
       return n === undefined ? v : v.replace('{n}', Number(n).toLocaleString(lang));
     };
+    // ---------- رمز ورود (اگر صاحب برنامه گذاشته باشد) ----------
+    const CODE_KEY = 'amy.code';
+    const authHeaders = () => ({ 'x-amy-code': localStorage.getItem(CODE_KEY) || '' });
+    function askCode(wrong) {
+      return new Promise((resolve) => {
+        $('codeGate').hidden = false; $('codeErr').hidden = !wrong;
+        $('codeInput').value = ''; $('codeInput').focus();
+        $('codeForm').onsubmit = (e) => {
+          e.preventDefault();
+          localStorage.setItem(CODE_KEY, $('codeInput').value.trim());
+          $('codeGate').hidden = true; resolve();
+        };
+      });
+    }
     const MARKER = /\[\[\s*(یادم-بماند|قانون-جدید|فراموش-کن)\s*:\s*([\s\S]*?)\]\]/g;
 
     const load = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } };
@@ -212,8 +289,9 @@
     }
     function renderMarkdown(text) {
       const blocks = [];
-      let s = escapeHtml(text).replace(/```[a-zA-Z0-9]*\n?([\s\S]*?)```/g, (_, code) => {
-        blocks.push(`<pre><code>${code}</code></pre>`); return `\u0000${blocks.length - 1}\u0000`;
+      // بلوک‌های کد (حتی نیمه‌کاره در حین تایپ) با نام زبانشان
+      let s = escapeHtml(text).replace(/```([^\s`]*)[^\n]*\n?([\s\S]*?)(?:```|$)/g, (_, lang, code) => {
+        blocks.push(`<pre dir="ltr" data-lang="${lang}"><code>${code.replace(/\n$/, '')}</code></pre>`); return `\u0000${blocks.length - 1}\u0000`;
       });
       s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>')
            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -250,6 +328,7 @@
     function setBubble(el, role, text, { typing = false } = {}) {
       if (role === 'assistant') {
         el.innerHTML = renderMarkdown(visibleText(text)) || '&nbsp;';
+        if (!typing) window.AmyCode?.enhance(el, t);
         if (!typing && canSpeak()) {
           const b = document.createElement('button');
           b.className = 'speak'; b.textContent = t('speak');
@@ -340,9 +419,16 @@
       try {
         const res = await fetch('/api/chat', {
           method: 'POST',
-          headers: { 'content-type': 'application/json' },
+          headers: { 'content-type': 'application/json', ...authHeaders() },
           body: JSON.stringify({ messages: chat.slice(-30), memory, lang }),
         });
+        if (res.status === 401) {
+          // رمز ورود لازم است: پیام را کنار می‌گذاریم، رمز را می‌پرسیم و دوباره می‌فرستیم
+          bubble.remove(); chat.pop(); $('messages').lastElementChild?.remove();
+          busy = false; $('send').disabled = false;
+          await askCode(!!localStorage.getItem(CODE_KEY));
+          return await send(text, { fromVoice });
+        }
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
           throw new Error(err.error || `${t('server_error')} (${res.status})`);
@@ -428,16 +514,18 @@
     function stopSpeaking() { if (canSpeak()) speechSynthesis.cancel(); }
 
     // «🧠 حافظه» → آیکون + برچسب، تا روی موبایل فقط آیکون نمایش داده شود
-    function setBtn(el, text) {
-      const i = text.indexOf(' ');
+    // آیکون همیشه از متن انگلیسی گرفته می‌شود تا ترجمه‌ی خودکار آن را خراب نکند
+    function setBtn(el, text, key) {
+      const icon = (LANGS.en.t[key] || '').split(' ')[0];
+      const label = text.replace(/^[^\p{L}\p{N}]+\s*/u, '');
       el.innerHTML = '';
-      const ic = document.createElement('span'); ic.textContent = i > 0 ? text.slice(0, i) : text;
-      const lb = document.createElement('span'); lb.className = 'lbl'; lb.textContent = i > 0 ? text.slice(i) : '';
+      const ic = document.createElement('span'); ic.textContent = icon;
+      const lb = document.createElement('span'); lb.className = 'lbl'; lb.textContent = ' ' + label;
       el.append(ic, lb);
     }
     function renderVoiceToggle() {
       $('voiceToggle').classList.toggle('on', voiceOn);
-      setBtn($('voiceToggle'), voiceOn ? t('voice_on') : t('voice_off'));
+      setBtn($('voiceToggle'), voiceOn ? t('voice_on') : t('voice_off'), voiceOn ? 'voice_on' : 'voice_off');
       $('voiceToggle').title = t('voice_title');
     }
 
@@ -485,7 +573,7 @@
     function applyLang() {
       document.documentElement.lang = lang;
       document.documentElement.dir = L().dir;
-      document.querySelectorAll('[data-i18n]').forEach((el) => (el.closest('body > header') ? setBtn(el, t(el.dataset.i18n)) : (el.textContent = t(el.dataset.i18n))));
+      document.querySelectorAll('[data-i18n]').forEach((el) => (el.closest('body > header') ? setBtn(el, t(el.dataset.i18n), el.dataset.i18n) : (el.textContent = t(el.dataset.i18n))));
       $('memoryBtn').title = t('memory_btn'); $('newChat').title = t('new_btn'); document.querySelector('a[href="/video/"]').title = t('video_btn');
       document.querySelectorAll('[data-i18n-ph]').forEach((el) => (el.placeholder = t(el.dataset.i18nPh)));
       document.querySelectorAll('[data-i18n-title]').forEach((el) => (el.title = t(el.dataset.i18nTitle)));
@@ -494,9 +582,40 @@
       renderVoiceToggle(); renderMemory();
       if (!chat.length) renderEmpty();
       if (canSpeak()) pickVoice();
+      translateUi(lang);
     }
+
+    // برای زبانی که ترجمه‌ی دستی ندارد، متن‌های رابط را یک بار با هوش مصنوعی ترجمه و ذخیره می‌کنیم.
+    // تا آماده شود (یا اگر نشد)، رابط انگلیسی نمایش داده می‌شود؛ گفتگو از همان اول به زبان انتخابی است.
+    const translating = new Set();
+    async function translateUi(code) {
+      const info = L();
+      if (LANGS[code] || translating.has(code) || Object.keys(info.t).length) return;
+      translating.add(code);
+      try {
+        const res = await fetch('/api/translate', {
+          method: 'POST', headers: { 'content-type': 'application/json', ...authHeaders() },
+          body: JSON.stringify({ lang: code, strings: LANGS.en.t }),
+        });
+        if (!res.ok) return;
+        const { strings } = await res.json();
+        if (!strings) return;
+        langInfo(code).t = strings;
+        localStorage.setItem(UI_CACHE + code, JSON.stringify(strings));
+        if (lang === code) applyLang();
+      } catch { /* رابط انگلیسی می‌ماند */ } finally { translating.delete(code); }
+    }
+
     const sel = $('langSelect');
-    for (const [code, info] of Object.entries(LANGS)) sel.add(new Option(info.name, code));
+    // اول زبان‌هایی که ترجمه‌ی دستی دارند، بعد همه‌ی زبان‌های دنیا به ترتیب الفبا
+    const top = document.createElement('optgroup'); top.label = '★';
+    for (const [code, info] of Object.entries(LANGS)) top.appendChild(new Option(info.name, code));
+    const rest = document.createElement('optgroup'); rest.label = '🌍';
+    const seen = new Set(Object.values(LANGS).map((x) => x.english));
+    [...ALL].filter((c) => !LANGS[c] && englishName(c))
+      .sort((a, b) => englishName(a).localeCompare(englishName(b), 'en'))
+      .forEach((c) => { const e = englishName(c); if (seen.has(e)) return; seen.add(e); rest.appendChild(new Option(optionLabel(c), c)); });
+    sel.append(top, rest);
     sel.value = lang;
     sel.onchange = () => { lang = sel.value; localStorage.setItem(KEYS.lang, lang); stopSpeaking(); applyLang(); };
 

@@ -70,3 +70,13 @@ test('voices lists ElevenLabs voices only when a key is set', async () => {
   const withEl = await (await handleVoices(new Request('http://x'), { ...env, ELEVENLABS_API_KEY: 'e' }, async () => ok({ voices: [{ voice_id: 'abc', name: 'Rachel', labels: { gender: 'female' } }] }))).json();
   assert.equal(withEl.elevenlabs[0].id, 'el:abc');
 });
+
+test('media endpoints respect AMY_ACCESS_CODE', async () => {
+  const locked = { ...env, AMY_ACCESS_CODE: 'secret' };
+  const req = (code) => new Request('http://x/api/tts', { method: 'POST', headers: code ? { 'x-amy-code': code } : {}, body: JSON.stringify({ text: 'hi' }) });
+  const never = async () => { throw new Error('should not call upstream'); };
+  assert.equal((await handleTTS(req(''), locked, never)).status, 401);
+  assert.equal((await handleTTS(req('wrong'), locked, never)).status, 401);
+  assert.equal((await handleVoices(new Request('http://x/api/voices'), locked)).status, 401);
+  assert.equal((await handleTranscribe(post({ audio: 'AAAA' }), locked, never)).status, 401);
+});

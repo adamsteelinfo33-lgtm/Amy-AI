@@ -149,6 +149,9 @@ h3{margin:0 0 4px;font-size:15px}
   #tb{justify-content:center}
   .hideS{display:none}
 }
+#updBar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;display:flex;gap:8px;align-items:center;background:#1d2230;border:1px solid #ff4d42;border-radius:12px;padding:8px 12px;box-shadow:0 8px 30px #0008;font-size:13px}
+#updBar button{white-space:nowrap}
+@media(max-width:800px){#updBar{bottom:64px;width:calc(100% - 24px)}#updBar span{flex:1}}
 </style>
 </head>
 <body data-tab="media">
@@ -305,8 +308,8 @@ h3{margin:0 0 4px;font-size:15px}
 
 <script>
 {
-const APP_VER='0.2.0';
-const NEWS=['صداگذاری با هوش مصنوعی: ۳۰ گوینده طبیعی، ۱۱ لحن و خواندن به ۱۹ زبان','زیرنویس خودکار با ترجمه به زبان دلخواه','کی‌فریم برای حرکت، زوم، چرخش، شفافیت و صدا','۶ قالب آماده: استوری، ریلز، تیزر، ولاگ، معرفی محصول و اینترو','چرخش کلیپ‌ها و متن','اتصال واقعی به Amy AI (از طریق /api/chat همان سایت)','نسخه اول آمی: تایم‌لاین چندلایه، برش، متن متحرک، فیلتر رنگ، محوشدن، سرعت و صدا','سیستم افزونه افکت با ۷ افکت آماده','دستیار هوشمند که تایم‌لاین را ویرایش می‌کند و افکت تازه با کد می‌نویسد','خروجی MP4 یا WebM در کیفیت ۷۲۰ و ۱۰۸۰','ذخیره خودکار پروژه در همین مرورگر'];
+const APP_VER='0.3.0';
+const NEWS=['۹ انتقال حرفه‌ای برای ورود و خروج کلیپ‌ها: کشویی، زوم، پرده، تار به واضح، چرخشی و فلاش','کم شدن خودکار موسیقی زیر صدای گوینده (داکینگ)','به‌روزرسانی خودکار: وقتی نسخه‌ی تازه منتشر شود، خود برنامه خبر می‌دهد','نصب آمی مثل یک اپ روی گوشی و کامپیوتر، با کار آفلاین','پشتیبانی از رمز ورود Amy AI برای گوینده، زیرنویس و دستیار','صداگذاری با هوش مصنوعی: ۳۰ گوینده طبیعی، ۱۱ لحن و خواندن به ۱۹ زبان','زیرنویس خودکار با ترجمه به زبان دلخواه','کی‌فریم برای حرکت، زوم، چرخش، شفافیت و صدا','۶ قالب آماده: استوری، ریلز، تیزر، ولاگ، معرفی محصول و اینترو','چرخش کلیپ‌ها و متن','اتصال واقعی به Amy AI (از طریق /api/chat همان سایت)','نسخه اول آمی: تایم‌لاین چندلایه، برش، متن متحرک، فیلتر رنگ، محوشدن، سرعت و صدا','سیستم افزونه افکت با ۷ افکت آماده','دستیار هوشمند که تایم‌لاین را ویرایش می‌کند و افکت تازه با کد می‌نویسد','خروجی MP4 یا WebM در کیفیت ۷۲۰ و ۱۰۸۰','ذخیره خودکار پروژه در همین مرورگر'];
 const $=s=>document.querySelector(s);
 const fa=s=>String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -341,7 +344,7 @@ const total=()=>clips.reduce((m,c)=>Math.max(m,c.start+c.dur),0);
 const ALT={a:'a2',a2:'a',v1:'v2',v2:'v1'};
 function freeTrack(tr,st,du){const busy=t=>clips.some(c=>c.track===t&&c.start<st+du-.01&&c.start+c.dur>st+.01);return busy(tr)&&ALT[tr]&&!busy(ALT[tr])?ALT[tr]:tr}
 const trackEnd=tr=>clips.filter(c=>c.track===tr).reduce((m,c)=>Math.max(m,c.start+c.dur),0);
-function mkClip(o){return Object.assign({id:uid(),track:'v1',kind:'video',start:0,in:0,dur:4,speed:1,vol:1,mute:false,fi:0,fo:0,op:1,sc:1,x:0,y:0,fit:'contain',kb:false,br:100,ct:100,sa:100,bl:0,gs:0,se:0,hue:0,text:'',size:64,color:'#ffffff',bg:'',bold:true,anim:'fade',tx:.5,ty:.5,font:'Vazirmatn',st:0,ck:false,ckt:.4,rot:0,kf:null,plug:'',p:{}},o)}
+function mkClip(o){return Object.assign({id:uid(),track:'v1',kind:'video',start:0,in:0,dur:4,speed:1,vol:1,mute:false,fi:0,fo:0,op:1,sc:1,x:0,y:0,fit:'contain',kb:false,br:100,ct:100,sa:100,bl:0,gs:0,se:0,hue:0,text:'',size:64,color:'#ffffff',bg:'',bold:true,anim:'fade',tx:.5,ty:.5,font:'Vazirmatn',st:0,ck:false,ckt:.4,rot:0,kf:null,plug:'',p:{},ti:'fade',to:'fade',duck:false},o)}
 
 /* ---------- keyframes ---------- */
 const KFP=['x','y','sc','op','rot','tx','ty','size','vol'];
@@ -503,22 +506,33 @@ async function getSound(id){const mid='sfx_'+id;if(media[mid])return media[mid];
 let prevAudio=null;
 async function previewSound(id,btn){try{btn.disabled=true;const m=await getSound(id);if(prevAudio)prevAudio.pause();prevAudio=new Audio(m.url);await prevAudio.play()}catch(e){toast('پخش صدا ممکن نشد')}finally{btn.disabled=false}}
 async function addSound(id,start,noHist){const d=SFX.find(x=>x.id===id);if(!d)return;const m=await getSound(id);if(!m)return;if(!noHist)save();
- const st=start??T,c=mkClip({mediaId:m.id,kind:'audio',track:freeTrack(d.track||'a',st,m.duration),start:st,dur:m.duration});clips.push(c);if(!noHist)sel=c.id;changed();return c}
+ const st=start??T,c=mkClip({mediaId:m.id,kind:'audio',track:freeTrack(d.track||'a',st,m.duration),start:st,dur:m.duration,duck:d.track==='a2'});clips.push(c);if(!noHist)sel=c.id;changed();return c}
 function renderSfx(){const row=d=>`<div class="fxi"><b>${d.name}<span class="tag">${fa(d.dur)} ثانیه</span></b><div style="display:flex;gap:4px"><button class="ic" data-sp="${d.id}" title="شنیدن"><svg class="i f"><use href="#i-play"/></svg></button><button data-sa="${d.id}"><svg class="i"><use href="#i-plus"/></svg>افزودن</button></div><div class="mut">${d.desc}</div></div>`;
  $('#sfxl').innerHTML='<b>افکت‌های صوتی</b>'+SFX.filter(d=>!d.track).map(row).join('')+'<b style="margin-top:8px">موسیقی زمینه</b>'+SFX.filter(d=>d.track).map(row).join('')}
 renderSfx();
 $('#sfxl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sp)previewSound(b.dataset.sp,b);if(b.dataset.sa){b.disabled=true;addSound(b.dataset.sa).then(()=>{b.disabled=false;toast('صدا به تایم‌لاین اضافه شد')})}});
 
 /* ---------- rendering the frame ---------- */
+const TRN=[['fade','محو'],['slide-l','کشویی به چپ'],['slide-r','کشویی به راست'],['slide-u','کشویی به بالا'],['zoom','زوم'],['wipe','پرده'],['blur','تار به واضح'],['spin','چرخشی'],['flash','فلاش']];
+function trn(c,t){const l=t-c.start,o={a:1,dx:0,dy:0,k:1,rot:0,bl:0,wipe:1,fl:0};
+ const side=(d,st,pp,out)=>{if(!(d>0))return;const q=ease(clamp(pp/d,0,1)),r=1-q,sg=out?-1:1;
+  switch(st||'fade'){case'slide-l':o.dx+=sg*r*W;break;case'slide-r':o.dx-=sg*r*W;break;case'slide-u':o.dy+=sg*r*H;break;
+   case'zoom':o.k*=out?1-r*.35:1+r*.5;o.a*=q;break;case'wipe':o.wipe=Math.min(o.wipe,q);break;case'blur':o.bl+=r*24;o.a*=Math.min(1,q*2);break;
+   case'spin':o.rot+=sg*r*120;o.k*=q*.9+.1;o.a*=q;break;case'flash':o.fl=Math.max(o.fl,r);break;default:o.a*=q}};
+ side(Math.min(c.fi,c.dur/2),c.ti,l,false);side(Math.min(c.fo,c.dur/2),c.to,c.dur-l,true);return o}
 const fadeF=(c,t)=>{const l=t-c.start;let f=1;if(c.fi>0)f=Math.min(f,l/c.fi);if(c.fo>0)f=Math.min(f,(c.dur-l)/c.fo);return clamp(f,0,1)};
 const active=(c,t)=>t>=c.start&&t<c.start+c.dur;
 function filt(c){const s=[];if(c.br!=100)s.push(`brightness(${c.br}%)`);if(c.ct!=100)s.push(`contrast(${c.ct}%)`);if(c.sa!=100)s.push(`saturate(${c.sa}%)`);if(c.gs)s.push(`grayscale(${c.gs})`);if(c.se)s.push(`sepia(${c.se})`);if(c.hue)s.push(`hue-rotate(${c.hue}deg)`);if(c.bl)s.push(`blur(${c.bl*H/720}px)`);return s.join(' ')}
 function drawMedia(c){const m=media[c.mediaId];if(!m)return;const e=c.kind==='image'?m.img:els[c.id];if(!e)return;
  if(c.kind==='video'&&e.readyState<2)return;const iw=c.kind==='image'?m.w:e.videoWidth,ih=c.kind==='image'?m.h:e.videoHeight;if(!iw||!ih)return;
- let k=(c.fit==='cover'?Math.max(W/iw,H/ih):Math.min(W/iw,H/ih))*kv(c,'sc');if(c.kb)k*=1+.12*clamp((T-c.start)/c.dur,0,1);
- const dw=iw*k,dh=ih*k,dx=(W-dw)/2+kv(c,'x')*W,dy=(H-dh)/2+kv(c,'y')*H,rot=kv(c,'rot');
+ const tr=trn(c,T);let k=(c.fit==='cover'?Math.max(W/iw,H/ih):Math.min(W/iw,H/ih))*kv(c,'sc')*tr.k;if(c.kb)k*=1+.12*clamp((T-c.start)/c.dur,0,1);
+ const dw=iw*k,dh=ih*k,dx=(W-dw)/2+kv(c,'x')*W+tr.dx,dy=(H-dh)/2+kv(c,'y')*H+tr.dy,rot=kv(c,'rot')+tr.rot;
  let src=e;if(c.ck)src=keyed(c,e,iw,ih);
- ctx.save();ctx.globalAlpha=clamp(kv(c,'op')*fadeF(c,T),0,1);if(rot){ctx.translate(dx+dw/2,dy+dh/2);ctx.rotate(rot*Math.PI/180);ctx.translate(-dx-dw/2,-dy-dh/2)}const f=filt(c);if(f)ctx.filter=f;ctx.drawImage(src,dx,dy,dw,dh);ctx.restore();bounds[c.id]=[dx,dy,dw,dh]}
+ ctx.save();if(tr.wipe<1){ctx.beginPath();ctx.rect(0,0,W*tr.wipe,H);ctx.clip()}
+ ctx.globalAlpha=clamp(kv(c,'op')*tr.a,0,1);if(rot){ctx.translate(dx+dw/2,dy+dh/2);ctx.rotate(rot*Math.PI/180);ctx.translate(-dx-dw/2,-dy-dh/2)}
+ let f=filt(c);if(tr.bl>.2)f=((f&&f!=='none')?f+' ':'')+`blur(${(tr.bl*H/720).toFixed(1)}px)`;if(f)ctx.filter=f;ctx.drawImage(src,dx,dy,dw,dh);ctx.restore();
+ if(tr.fl>0){ctx.save();ctx.globalAlpha=tr.fl*.9;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.restore()}
+ bounds[c.id]=[dx,dy,dw,dh]}
 const keyC=mkCanvas(2,2),keyX=keyC.getContext('2d',{willReadFrequently:true});
 function keyed(c,e,iw,ih){const k=Math.min(1,480/iw);const w=Math.max(2,Math.round(iw*k)),h=Math.max(2,Math.round(ih*k));if(keyC.width!==w||keyC.height!==h){keyC.width=w;keyC.height=h}
  keyX.drawImage(e,0,0,w,h);const im=keyX.getImageData(0,0,w,h),d=im.data,tol=c.ckt;
@@ -548,11 +562,13 @@ function draw(){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
  if(!clips.length){ctx.fillStyle='#8d95a5';ctx.font=`500 ${H/26}px Vazirmatn, Tahoma`;ctx.textAlign='center';ctx.direction='rtl';ctx.fillText('فایل ویدئو، عکس یا صدا را وارد کنید',W/2,H/2)}}
 
 /* ---------- playback sync ---------- */
-function sync(){for(const c of clips){if(c.kind!=='video'&&c.kind!=='audio')continue;const e=elFor(c);if(!e)continue;
+let duckLvl=1;
+const talks=c=>!c.mute&&(c.vo||(c.track==='a'&&c.kind==='audio'&&c.dur>3&&!String(c.mediaId).startsWith('sfx_')));
+function sync(){const talk=clips.some(x=>talks(x)&&active(x,T));duckLvl+=((talk?.28:1)-duckLvl)*.12;for(const c of clips){if(c.kind!=='video'&&c.kind!=='audio')continue;const e=elFor(c);if(!e)continue;
  if(active(c,T)){const lt=c.in+(T-c.start)*c.speed;if(e.playbackRate!==c.speed)e.playbackRate=c.speed;
   if(playing){if(Math.abs(e.currentTime-lt)>.3)e.currentTime=lt;if(e.paused)e.play().catch(()=>{})}
   else{if(!e.paused)e.pause();if(Math.abs(e.currentTime-lt)>.04&&!e.seeking)e.currentTime=lt}
-  setVol(c.id,e,c.mute?0:kv(c,'vol')*fadeF(c,T))}
+  setVol(c.id,e,c.mute?0:kv(c,'vol')*fadeF(c,T)*(c.duck&&!talks(c)?duckLvl:1))}
  else{if(!e.paused)e.pause();if(playing&&c.start>T&&c.start-T<1&&Math.abs(e.currentTime-c.in)>.1&&!e.seeking)e.currentTime=c.in}}}
 function play(){if(playing)return;ensureAudio();if(T>=total()-.02&&!rec)T=0;
  for(const c of clips){if(c.kind!=='video'&&c.kind!=='audio')continue;const e=elFor(c);if(e&&!e._ul){e._ul=1;const p=e.play();if(p)p.then(()=>{if(!playing||!active(c,T))e.pause()}).catch(()=>{})}}
@@ -662,10 +678,12 @@ function renderProps(){const c=getSel(),P=$('#props');rc=c;
   ${rng('br','روشنایی',0,200,1,c.br)}${rng('ct','کنتراست',0,200,1,c.ct)}${rng('sa','اشباع',0,200,1,c.sa)}${rng('hue','ته‌رنگ',-180,180,1,c.hue)}${rng('se','سپیا',0,1,.01,c.se,pct)}${rng('bl','تاری',0,20,.5,c.bl)}</div>`}
  if(c.kind==='video'||c.kind==='audio'){h+=`<div class="sec"><b>صدا و سرعت</b>${rng('vol','بلندی',0,2,.01,c.vol,pct)}
   <label class="row w"><span>بی‌صدا</span><input type="checkbox" data-k="mute"${c.mute?' checked':''}></label>
+  ${c.kind==='audio'?`<label class="row w" title="وقتی گوینده حرف می‌زند، این صدا خودکار آرام می‌شود"><span>آرام شدن زیر صدای گوینده</span><input type="checkbox" data-k="duck"${c.duck?' checked':''}></label>`:''}
   <button data-sub="1" style="width:100%;margin-bottom:8px">زیرنویس خودکار این کلیپ</button>
   <label class="row w"><span>سرعت</span><select data-k="speed">${[.25,.5,.75,1,1.25,1.5,2,3,4].map(v=>`<option value="${v}"${c.speed==v?' selected':''}>${fa(v)}x</option>`).join('')}</select></label></div>`}
  if(c.kind==='fx'){const pl=plugins[c.plug];h+=`<div class="sec"><b>${esc(pl?pl.name:'افکت حذف‌شده')}</b>${pl?(pl.params||[]).map(q=>rng('p.'+q.k,esc(q.label||q.k),q.min,q.max,q.step||.01,c.p[q.k]??q.def,v=>fa(+(+v).toFixed(2)))).join(''):''}</div>`}
- if(c.kind!=='fx')h+=`<div class="sec"><b>انتقال (محو شدن)</b>${rng('fi','ورود',0,Math.min(3,c.dur/2),.1,Math.min(c.fi,c.dur/2),sec)}${rng('fo','خروج',0,Math.min(3,c.dur/2),.1,Math.min(c.fo,c.dur/2),sec)}</div>`;
+ if(c.kind!=='fx'){const tsel=k=>`<select data-k="${k}">${TRN.map(([v,n])=>`<option value="${v}"${(c[k]||'fade')===v?' selected':''}>${n}</option>`).join('')}</select>`,media_=c.kind==='video'||c.kind==='image';
+  h+=`<div class="sec"><b>انتقال</b>${media_?`<label class="row w"><span>نوع ورود</span>${tsel('ti')}</label>`:''}${rng('fi','ورود',0,Math.min(3,c.dur/2),.1,Math.min(c.fi,c.dur/2),sec)}${media_?`<label class="row w"><span>نوع خروج</span>${tsel('to')}</label>`:''}${rng('fo','خروج',0,Math.min(3,c.dur/2),.1,Math.min(c.fo,c.dur/2),sec)}${media_?'<div class="mut">برای دیدن انتقال، مدت ورود یا خروج را بیشتر از صفر بگذارید.</div>':''}</div>`}
  h+=`<div class="acts"><button data-act="split"><svg class="i"><use href="#i-cut"/></svg>برش</button><button data-act="dup"><svg class="i"><use href="#i-dup"/></svg>تکثیر</button><button data-act="del"><svg class="i"><use href="#i-del"/></svg>حذف</button></div>`;
  P.innerHTML=h}
 $('#props').addEventListener('input',e=>{const k=e.target.dataset.k,c=getSel();if(!k||!c)return;if(!editing){save();editing=true}
@@ -673,7 +691,7 @@ $('#props').addEventListener('input',e=>{const k=e.target.dataset.k,c=getSel();i
  if(k==='speed'){v=parseFloat(v);const m=media[c.mediaId];c.dur=c.dur*c.speed/v;c.speed=v;if(m)c.dur=Math.min(c.dur,(m.duration-c.in)/v);editing=false;changed();return}
  if(k.startsWith('p.'))c.p[k.slice(2)]=v;else if(KFP.includes(k)){setProp(c,k,v);const b=$(`#props button[data-kf="${k}"]`);if(b&&hasKf(c,k)){b.className='kfb on';renderTL()}}else c[k]=v;
  const o=$(`#props output[data-o="${k}"]`);if(o)o.textContent=['op','sc','x','y','tx','ty','vol','se','ckt'].includes(k)?pct(v):['fi','fo'].includes(k)?sec(v):fa(+(+v).toFixed(2));
- if(['fi','fo','text'].includes(k))renderTL();if(k==='ck')renderProps()});
+ if(['fi','fo','text'].includes(k))renderTL();if(k==='ck')renderProps();if((k==='ti'||k==='to')&&!(c[k==='ti'?'fi':'fo']>0)){c[k==='ti'?'fi':'fo']=Math.min(.6,c.dur/2);renderProps();renderTL()}});
 $('#props').addEventListener('change',()=>{editing=false;clearTimeout(perT);perT=setTimeout(persist,400)});
 $('#props').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=getSel();
  if(b.dataset.pre&&c){save();Object.assign(c,PRESETS[+b.dataset.pre][1]);changed()}
@@ -765,7 +783,12 @@ let voSel='Kore',voG='all',extraVoices=[];
 const errText=e=>e&&e.code==='noapi'?'صداگذاری و زیرنویس در نسخه سایت Amy AI (آدرس /video) کار می‌کند. داخل Claude اتصال به سرویس صدا بسته است.':e&&e.code==='net'?'به سرور Amy AI وصل نشد؛ اینترنت یا آدرس را بررسی کنید.':(e&&e.message)||'خطا؛ دوباره امتحان کنید.';
 function apiBase(){const c=aiCfg();let b='';if(c.prov==='ami'&&c.url)b=c.url;else if(!window.claude&&location.protocol.startsWith('http'))b=location.origin;
  b=b.replace(/\/api\/chat\/?$/,'').replace(/\/+$/,'');if(!b)throw{code:'noapi'};return b}
-async function api(path,body,raw){const base=apiBase();let r;try{r=await fetch(base+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})}catch(e){throw{code:'net'}}
+const CODE_KEY='amy.code';
+function amyHdr(h){const k=localStorage.getItem(CODE_KEY);return Object.assign({},h||{},k?{'x-amy-code':k}:{})}
+async function needCode(r){if(r.status!==401)return false;let j={};try{j=await r.clone().json()}catch(e){}if(!j.needCode)return false;
+ const k=prompt(localStorage.getItem(CODE_KEY)?'رمز ورود اشتباه بود. رمز Amy AI را دوباره وارد کنید:':'این سایت رمز ورود دارد. رمز Amy AI را وارد کنید:');if(!k)return false;localStorage.setItem(CODE_KEY,k.trim());return true}
+async function amyFetch(url,opt){const go=()=>fetch(url,Object.assign({},opt,{headers:amyHdr(opt&&opt.headers)}));let r=await go();if(await needCode(r))r=await go();return r}
+async function api(path,body,raw){const base=apiBase();let r;try{r=await amyFetch(base+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})}catch(e){throw{code:'net'}}
  if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw{code:'api',message:m||('خطای سرور (کد '+r.status+')')}}return raw?r:r.json()}
 async function translate(text,lang){const r=await api('/api/chat',{messages:[{role:'user',content:`Translate the following text into ${lang}. Reply with ONLY the translation, no notes.\n\n${text}`}]},true);
  return (await r.text()).replace(/\[\[[^\]]*\]\]/g,'').trim()}
@@ -773,7 +796,7 @@ function voiceName(id){const e=extraVoices.find(v=>v.id===id);return e?e.name:id
 async function makeVoice(o){let text=o.text.trim();if(!text)throw{message:'متنی برای خواندن ننوشته‌اید.'};if(o.lang)text=await translate(text,o.lang);
  const r=await api('/api/tts',{text,voice:o.voice,style:o.style},true);const blob=await r.blob();const ext=blob.type.includes('mpeg')?'mp3':'wav';
  const rec={id:uid(),name:`گوینده ${voiceName(o.voice)} - ${text.slice(0,22)}.${ext}`,type:'audio',blob};const m=await addMedia(rec);idbPut('media',rec);renderMedia();
- if(!o.noHist)save();const st=o.start??T,c=mkClip({mediaId:m.id,kind:'audio',track:freeTrack('a',st,m.duration),start:st,dur:m.duration});clips.push(c);if(!o.noHist)sel=c.id;changed();return c}
+ if(!o.noHist)save();const st=o.start??T,c=mkClip({mediaId:m.id,kind:'audio',track:freeTrack('a',st,m.duration),start:st,dur:m.duration,vo:true});clips.push(c);if(!o.noHist)sel=c.id;changed();return c}
 function renderVoices(){const L=[...VOICES.map(([id,g,d])=>({id,g,d})),...extraVoices.map(v=>({id:v.id,g:/female|woman/i.test(v.labels?.gender||'')?'f':/male|man/i.test(v.labels?.gender||'')?'m':'',d:'ElevenLabs'+(v.labels?.accent?' · '+v.labels.accent:'')}))].filter(v=>voG==='all'||v.g===voG);
  $('#voList').innerHTML=L.map(v=>`<div class="vi${v.id===voSel?' on':''}" data-v="${esc(v.id)}"><b>${esc(voiceName(v.id))}</b><span class="mut">${v.g==='f'?'زن':v.g==='m'?'مرد':''}${v.g?' · ':''}${esc(v.d)}</span><button class="ic" data-vp="${esc(v.id)}" title="شنیدن نمونه"><svg class="i f"><use href="#i-play"/></svg></button></div>`).join('')}
 const sampleCache={};
@@ -854,7 +877,7 @@ $('#sugg').innerHTML=SUG.map(s=>`<button>${s}</button>`).join('');
 $('#sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('#ask').value=b.textContent;$('#ask').focus()}});
 function projSummary(){return JSON.stringify({aspect,duration:+total().toFixed(2),playhead:+T.toFixed(2),selected:sel,
  clips:clips.map(c=>{const o={id:c.id,kind:c.kind,track:c.track,start:+c.start.toFixed(2),dur:+c.dur.toFixed(2)};if(c.kind==='text')Object.assign(o,{text:c.text,size:c.size,color:c.color,anim:c.anim,tx:c.tx,ty:c.ty,bg:c.bg});
-  if(c.mediaId)o.name=media[c.mediaId]?.name;if(c.kind==='fx')Object.assign(o,{plugin:c.plug,params:c.p});if(c.kind==='video'||c.kind==='audio')Object.assign(o,{speed:c.speed,vol:c.vol});if(c.fi||c.fo)Object.assign(o,{fi:c.fi,fo:c.fo});return o}),
+  if(c.mediaId)o.name=media[c.mediaId]?.name;if(c.kind==='fx')Object.assign(o,{plugin:c.plug,params:c.p});if(c.kind==='video'||c.kind==='audio')Object.assign(o,{speed:c.speed,vol:c.vol});if(c.fi||c.fo)Object.assign(o,{fi:c.fi,fo:c.fo,ti:c.ti,to:c.to});if(c.duck)o.duck=true;return o}),
  plugins:Object.values(plugins).map(p=>({id:p.id,name:p.name,params:(p.params||[]).map(q=>q.k)}))})}
 const RULES=`You are the built-in AI of "Amy", a browser video editor (HTML canvas). The user writes Persian; write "reply" in friendly, short Persian.
 You get the project as JSON and the user's request. Reply with ONLY one JSON object:
@@ -862,7 +885,7 @@ You get the project as JSON and the user's request. Reply with ONLY one JSON obj
 OPS (applied in order, all undoable). Times are seconds.
 - {"op":"add_text","text":"...","start":0,"dur":3,"size":64,"color":"#ffffff","anim":"none|fade|pop|up|type","tx":0.5,"ty":0.5,"bg":"","font":"Vazirmatn|Lalezar|Noto Naskh Arabic|Noto Nastaliq Urdu","st":0}
 - {"op":"add_sound","sound":"soundId","start":0}  built-in sounds: whoosh, impact, riser, pop, click, ding, swoosh, glitch, typing, beat, ambient, cinematic
-- {"op":"update","id":"clipId","set":{...}}  settable: start,dur,speed(0.25-4),vol(0-2),mute,fi,fo(fade seconds),op(opacity 0-1),sc(scale),x,y(-1..1 offset),fit("contain"|"cover"),kb(slow zoom bool),br,ct,sa(percent, 100=normal),gs(0-1 grayscale),se(0-1 sepia),hue(deg),bl(blur px),text,size,color,anim,tx,ty(0-1),rot(deg),bg,font,st(text outline px),ck(green-screen key bool),ckt(0-1), p(params object for fx)
+- {"op":"update","id":"clipId","set":{...}}  settable: start,dur,speed(0.25-4),vol(0-2),mute,fi,fo(fade seconds),op(opacity 0-1),sc(scale),x,y(-1..1 offset),fit("contain"|"cover"),kb(slow zoom bool),br,ct,sa(percent, 100=normal),gs(0-1 grayscale),se(0-1 sepia),hue(deg),bl(blur px),text,size,color,anim,tx,ty(0-1),rot(deg),bg,font,st(text outline px),ck(green-screen key bool),ckt(0-1),ti,to(transition style for fi/fo on video/image: fade|slide-l|slide-r|slide-u|zoom|wipe|blur|spin|flash; needs fi/fo>0),duck(music auto-lowers under voice, bool), p(params object for fx)
 - {"op":"split","id":"clipId","at":2.5}
 - {"op":"delete","id":"clipId"}
 - {"op":"add_fx","plugin":"pluginId","start":0,"dur":3,"params":{}}
@@ -893,7 +916,7 @@ function parseLoose(t){try{return JSON.parse(t)}catch(e){}const m=t.match(/```(?
 async function amiAI(c,input,signal){const base=(c.url||(location.protocol.startsWith('http')?location.origin:'')).replace(/\/+$/,'');if(!base)throw{code:'ext_cfg'};
  const url=/\/api\/chat$/.test(base)?base:base+'/api/chat';const msgs=input.map(m=>({role:m.role,content:m.content.slice(0,7900)}));
  // Amy AI keeps at most 30 messages of 8000 chars; rules + project go in the first and last user turns
- let res;try{res=await fetch(url,{method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs})})}catch(e){if(e&&e.name==='AbortError')throw{code:'cancelled'};throw{code:'ext_net'}}
+ let res;try{res=await amyFetch(url,{method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs})})}catch(e){if(e&&e.name==='AbortError')throw{code:'cancelled'};throw{code:'ext_net'}}
  if(!res.ok){let m='';try{m=(await res.json()).error||''}catch(e){}throw{code:'ext_http',message:res.status+(m?' – '+m:'')}}
  return parseLoose(await res.text())}
 async function extAI(c,input,signal){if(c.prov==='ami')return amiAI(c,input,signal);if(!c.url)throw{code:'ext_cfg'};let res;
@@ -924,7 +947,7 @@ function offerPlugin(pl,ops,el){pl.id=String(pl.id||'fx').replace(/[^a-z0-9_]/gi
   if(b.dataset.ok){installPlugin(pl,false);renderFx();const n=applyOps(ops);persist();box.insertAdjacentHTML('beforeend',`<div class="mut">نصب شد و در فهرست افکت‌ها هست${n?'؛ '+fa(n)+' تغییر هم اعمال شد':''}.</div>`)}
   if(b.dataset.fix)ask(`کد افزونه "${pl.id}" هنگام آزمایش این خطا را داد: ${err}\nهمان افزونه را درست کن و دوباره بفرست.`);
   if(b.dataset.no)box.insertAdjacentHTML('beforeend','<div class="mut">رد شد.</div>')})}
-const SETTABLE=['start','dur','speed','vol','mute','fi','fo','op','sc','x','y','fit','kb','br','ct','sa','gs','se','hue','bl','text','size','color','anim','tx','ty','bg','font','st','ck','ckt','rot'];
+const SETTABLE=['start','dur','speed','vol','mute','fi','fo','op','sc','x','y','fit','kb','br','ct','sa','gs','se','hue','bl','text','size','color','anim','tx','ty','bg','font','st','ck','ckt','rot','ti','to','duck'];
 function applyOps(ops){save();let n=0;for(const o of ops){try{
  if(o.op==='add_text'){const c=mkClip({kind:'text',track:'t',start:+o.start||0,dur:+o.dur||3,fi:.3,fo:.3});for(const k of ['text','size','color','anim','tx','ty','bg','font','st'])if(o[k]!==undefined)c[k]=o[k];c.text=String(c.text||'');clips.push(c);n++}
  else if(o.op==='update'){const c=byId(o.id);if(!c||!o.set)continue;for(const k of SETTABLE)if(o.set[k]!==undefined)c[k]=typeof c[k]==='number'?+o.set[k]:o.set[k];if(o.set.p&&typeof o.set.p==='object')Object.assign(c.p,o.set.p);
@@ -940,6 +963,16 @@ function applyOps(ops){save();let n=0;for(const o of ops){try{
  if(!n)hist.pop();if(!byId(sel))sel=null;changed();return n}
 
 /* ---------- demo project ---------- */
+/* ---------- self-update & install ---------- */
+const hosted=!window.claude&&location.protocol.startsWith('http');let updShown=false,updLast=0;
+function showUpd(v){if(updShown)return;updShown=true;const b=document.createElement('div');b.id='updBar';
+ b.innerHTML=`<span>نسخه‌ی تازه‌ی آمی (${esc(v)}) آماده است.</span><button id="updGo">به‌روزرسانی</button><button id="updX" class="ic" title="بعداً">✕</button>`;document.body.appendChild(b);
+ $('#updGo').onclick=()=>{try{persist()}catch(e){}setTimeout(()=>location.reload(),500)};$('#updX').onclick=()=>b.remove()}
+function checkUpdate(){if(!hosted||updShown||Date.now()-updLast<60e3)return;updLast=Date.now();
+ fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/APP_VER='([\d.]+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}).catch(()=>{})}
+if(hosted){setInterval(checkUpdate,10*60e3);window.addEventListener('focus',checkUpdate);setTimeout(checkUpdate,20e3);
+ let base=location.pathname;if(!base.endsWith('/'))base=/\.html?$/.test(base)?base.replace(/[^/]*$/,''):base+'/';const ln=document.createElement('link');ln.rel='manifest';ln.href=base+'manifest.webmanifest';document.head.appendChild(ln);
+ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register(base+'sw.js',{scope:base}).catch(()=>{})}
 function demoImg(c1,c2,c3,draw){return new Promise(res=>{const c=mkCanvas(1280,720),x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,720);g.addColorStop(0,c1);g.addColorStop(.65,c2);g.addColorStop(1,c3);x.fillStyle=g;x.fillRect(0,0,1280,720);draw(x);c.toBlob(b=>res(b),'image/jpeg',.9)})}
 async function demo(){
  const a=await demoImg('#1b1446','#d4547a','#f7b267',x=>{x.fillStyle='#ffd27a';x.beginPath();x.arc(640,470,120,0,7);x.fill();x.fillStyle='#2a1640';x.beginPath();x.moveTo(0,720);x.lineTo(0,520);x.lineTo(260,400);x.lineTo(470,540);x.lineTo(720,380);x.lineTo(1000,520);x.lineTo(1280,430);x.lineTo(1280,720);x.fill()});
