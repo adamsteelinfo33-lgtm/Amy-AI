@@ -53,6 +53,7 @@
       border: 1px solid var(--border); background: transparent; color: var(--text);
       border-radius: 10px; padding: 6px 10px; font-size: 14px;
     }
+    #creditBtn { white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
     .icon-btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
     main { flex: 1; overflow-y: auto; padding: 16px; }
     .wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
@@ -181,6 +182,7 @@
     <a class="icon-btn" href="/video/" data-i18n="video_btn" style="text-decoration:none;display:inline-flex;align-items:center"></a>
     <select id="langSelect" aria-label="Language"></select>
     <button class="icon-btn" id="voiceToggle"></button>
+    <button class="icon-btn" id="creditBtn" hidden></button>
     <button class="icon-btn" id="installBtn" data-i18n="install_btn" hidden></button>
     <button class="icon-btn" id="historyBtn" data-i18n="history_btn"></button>
     <button class="icon-btn" id="memoryBtn" data-i18n="memory_btn"></button>
@@ -307,6 +309,39 @@
         };
       });
     }
+    // ---------- اعتبار AvalAI (فقط برای صاحب برنامه) ----------
+    // صاحب برنامه یک بار آدرس را با ?owner=رمز باز می‌کند؛ رمز روی همان دستگاه ذخیره می‌شود.
+    const OWNER_KEY = 'amy.owner';
+    const ownerParam = new URLSearchParams(location.search).get('owner');
+    if (ownerParam !== null) {
+      if (ownerParam.trim()) localStorage.setItem(OWNER_KEY, ownerParam.trim()); else localStorage.removeItem(OWNER_KEY);
+      history.replaceState(null, '', location.pathname + location.hash);
+    }
+    let credit = null;
+    function renderCredit() {
+      const btn = $('creditBtn');
+      if (!credit) { btn.hidden = true; return; }
+      btn.hidden = false; btn.title = t('credit_title');
+      if (credit.error) { btn.textContent = '💳 ⚠️'; btn.title = t('credit_error') + ': ' + credit.error; return; }
+      const { value, unit } = credit.main;
+      const unitText = unit === 'IRT' ? t('credit_irt') : unit === 'IRR' ? t('credit_irr') : unit;
+      btn.textContent = '💳 ' + value.toLocaleString(lang, { maximumFractionDigits: 2 }) + (unitText ? ' ' + unitText : '');
+      btn.title = t('credit_title') + '\n' + credit.fields.map((f) => `${f.key}: ${f.value.toLocaleString(lang)}`).join('\n');
+    }
+    async function loadCredit({ announce = false } = {}) {
+      const code = localStorage.getItem(OWNER_KEY);
+      if (!code) { credit = null; renderCredit(); return; }
+      try {
+        const res = await fetch('/api/credit', { headers: { 'x-amy-owner': code }, cache: 'no-store' });
+        if (res.status === 404) { localStorage.removeItem(OWNER_KEY); credit = null; renderCredit(); return; }
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.available === false) { credit = null; renderCredit(); return; }
+        credit = res.ok && data.main ? data : { error: data.error || res.status };
+        if (announce) toast(t('owner_on'));
+      } catch { credit = { error: '—' }; }
+      renderCredit();
+    }
+    $('creditBtn').onclick = () => loadCredit();
     const MARKER = /\[\[\s*(یادم-بماند|قانون-جدید|فراموش-کن)\s*:\s*([\s\S]*?)\]\]/g;
 
     const load = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } };
@@ -677,7 +712,7 @@
       document.querySelectorAll('[data-i18n-title]').forEach((el) => (el.title = t(el.dataset.i18nTitle)));
       $('langSelect').title = t('language');
       if (!busy && !listening) $('status').textContent = t('status_idle');
-      renderVoiceToggle(); renderMemory(); renderHistory();
+      renderVoiceToggle(); renderMemory(); renderHistory(); renderCredit();
       if (!chat.length) renderEmpty();
       if (canSpeak()) pickVoice();
       translateUi(lang);
@@ -733,6 +768,7 @@
     };
 
     renderChat(); applyLang(); input.focus();
+    loadCredit({ announce: !!ownerParam });
   })();
   </script>
 </body>

@@ -4,10 +4,11 @@ import { readFile } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import { handleChat } from './lib/chat.js';
 import { handleTranslate } from './lib/translate.js';
+import { handleCredit } from './lib/credit.js';
 
 const PORT = Number(process.env.PORT || 3000);
 
-const API = { '/api/chat': handleChat, '/api/translate': handleTranslate };
+const API = { '/api/chat': handleChat, '/api/translate': handleTranslate, '/api/credit': handleCredit };
 
 // فقط همین فایل‌ها به مرورگر داده می‌شوند (کد سرور و تنظیمات هرگز)
 const STATIC = {
