@@ -1,0 +1,51 @@
+{
+  "name": "amifit-desktop",
+  "productName": "Amifit",
+  "version": "1.0.0",
+  "description": "Amifit AI - دستیار هوش مصنوعی شخصی",
+  "main": "main.js",
+  "private": true,
+  "author": "Amifit",
+  "homepage": "https://amifitai.com",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.amifitai.app",
+    "productName": "Amifit",
+    "files": ["main.js", "offline.html", "package.json"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64", "arm64"] }],
+      "artifactName": "Amifit-windows-${arch}-setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Amifit"
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "Amifit-mac-${arch}.${ext}",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Amifit برای گفتگوی صوتی به میکروفون نیاز دارد."
+      }
+    },
+    "linux": {
+      "target": [{ "target": "AppImage", "arch": ["x64"] }, { "target": "deb", "arch": ["x64"] }],
+      "category": "Utility",
+      "maintainer": "Amifit <noreply@amifitai.com>",
+      "artifactName": "Amifit-linux-${arch}.${ext}"
+    }
+  }
+}
