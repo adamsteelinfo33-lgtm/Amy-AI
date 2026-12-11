@@ -309,8 +309,8 @@ h3{margin:0 0 4px;font-size:15px}
 
 <script>
 {
-const APP_VER='0.3.1';
-const NEWS=['نام برنامه به Amifit Video تغییر کرد','۹ انتقال حرفه‌ای برای ورود و خروج کلیپ‌ها: کشویی، زوم، پرده، تار به واضح، چرخشی و فلاش','کم شدن خودکار موسیقی زیر صدای گوینده (داکینگ)','به‌روزرسانی خودکار: وقتی نسخه‌ی تازه منتشر شود، خود برنامه خبر می‌دهد','نصب Amifit Video مثل یک اپ روی گوشی و کامپیوتر، با کار آفلاین','پشتیبانی از رمز ورود Amifit AI برای گوینده، زیرنویس و دستیار','صداگذاری با هوش مصنوعی: ۳۰ گوینده طبیعی، ۱۱ لحن و خواندن به ۱۹ زبان','زیرنویس خودکار با ترجمه به زبان دلخواه','کی‌فریم برای حرکت، زوم، چرخش، شفافیت و صدا','۶ قالب آماده: استوری، ریلز، تیزر، ولاگ، معرفی محصول و اینترو','چرخش کلیپ‌ها و متن','اتصال واقعی به Amifit AI (از طریق /api/chat همان سایت)','نسخه اول: تایم‌لاین چندلایه، برش، متن متحرک، فیلتر رنگ، محوشدن، سرعت و صدا','سیستم افزونه افکت با ۷ افکت آماده','دستیار هوشمند که تایم‌لاین را ویرایش می‌کند و افکت تازه با کد می‌نویسد','خروجی MP4 یا WebM در کیفیت ۷۲۰ و ۱۰۸۰','ذخیره خودکار پروژه در همین مرورگر'];
+const APP_VER='0.3.2';
+const NEWS=['آماده برای اپ‌های اندروید، iOS، ویندوز، مک و لینوکس: خروجی در گوشی از راه «اشتراک‌گذاری» ذخیره می‌شود','نام برنامه به Amifit Video تغییر کرد','۹ انتقال حرفه‌ای برای ورود و خروج کلیپ‌ها: کشویی، زوم، پرده، تار به واضح، چرخشی و فلاش','کم شدن خودکار موسیقی زیر صدای گوینده (داکینگ)','به‌روزرسانی خودکار: وقتی نسخه‌ی تازه منتشر شود، خود برنامه خبر می‌دهد','نصب Amifit Video مثل یک اپ روی گوشی و کامپیوتر، با کار آفلاین','پشتیبانی از رمز ورود Amifit AI برای گوینده، زیرنویس و دستیار','صداگذاری با هوش مصنوعی: ۳۰ گوینده طبیعی، ۱۱ لحن و خواندن به ۱۹ زبان','زیرنویس خودکار با ترجمه به زبان دلخواه','کی‌فریم برای حرکت، زوم، چرخش، شفافیت و صدا','۶ قالب آماده: استوری، ریلز، تیزر، ولاگ، معرفی محصول و اینترو','چرخش کلیپ‌ها و متن','اتصال واقعی به Amifit AI (از طریق /api/chat همان سایت)','نسخه اول: تایم‌لاین چندلایه، برش، متن متحرک، فیلتر رنگ، محوشدن، سرعت و صدا','سیستم افزونه افکت با ۷ افکت آماده','دستیار هوشمند که تایم‌لاین را ویرایش می‌کند و افکت تازه با کد می‌نویسد','خروجی MP4 یا WebM در کیفیت ۷۲۰ و ۱۰۸۰','ذخیره خودکار پروژه در همین مرورگر'];
 const $=s=>document.querySelector(s);
 const fa=s=>String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -752,6 +752,11 @@ $('#verBtn').onclick=()=>modal(`<h2>تازه‌های نسخه ${fa(APP_VER)}</h
 async function saveFile(blob,name){
  if(window.claude&&claude.use){try{const d=await claude.use('downloads');if(d){await d.save({filename:name,data:blob});toast('فایل ذخیره شد');return}}
   catch(err){if(err&&err.code==='declined')return toast('ذخیره لغو شد');if(err&&err.code==='rate_limited')return toast('چند لحظه بعد دوباره بزنید');if(err&&err.code==='host_unavailable')return toast('این برنامه اینجا نمی‌تواند فایل ذخیره کند؛ در مرورگر باز کنید')}}
+ const cap=window.Capacitor;if(cap&&cap.isNativePlatform&&cap.isNativePlatform()&&cap.Plugins&&cap.Plugins.Filesystem){
+  try{toast('در حال آماده کردن فایل…');const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(blob)});
+   const FS=cap.Plugins.Filesystem,w=await FS.writeFile({path:name,data,directory:'CACHE'});
+   if(cap.Plugins.Share){await cap.Plugins.Share.share({title:name,files:[w.uri]}).catch(()=>{})}else toast('فایل ذخیره شد');return}
+  catch(err){toast('ذخیره فایل ممکن نشد: '+(err&&err.message||err));return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
 
 /* ---------- export ---------- */
