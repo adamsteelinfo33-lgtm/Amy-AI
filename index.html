@@ -625,11 +625,36 @@
     }
     if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
     function canSpeak() { return 'speechSynthesis' in window; }
-    function speak(text, { thenListen = false } = {}) {
-      if (!canSpeak() || !text) return;
-      if (!faVoice) { pickVoice(); if (!faVoice) toast(t('no_voice')); }
+    // اگر مرورگر صدای این زبان را ندارد (مثلاً فارسی روی ویندوز)، صدا را از سرور می‌گیریم
+    let serverAudio = null, serverTTSBroken = false;
+    async function speakFromServer(clean, thenListen) {
+      try {
+        const res = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', ...authHeaders() },
+          body: JSON.stringify({ text: clean.slice(0, 4000) }),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        const url = URL.createObjectURL(await res.blob());
+        serverAudio = new Audio(url);
+        serverAudio.onended = () => { URL.revokeObjectURL(url); if (thenListen) setTimeout(startListening, 300); };
+        await serverAudio.play();
+        return true;
+      } catch {
+        serverTTSBroken = true;
+        return false;
+      }
+    }
+    async function speak(text, { thenListen = false } = {}) {
+      if (!text) return;
+      if (canSpeak() && !faVoice) pickVoice();
       stopSpeaking();
       const clean = text.replace(/```[\s\S]*?```/g, ' ').replace(/[*`#>]/g, '');
+      if (!faVoice && !serverTTSBroken) {
+        if (await speakFromServer(clean, thenListen)) return;
+      }
+      if (!canSpeak()) return;
+      if (!faVoice) toast(t('no_voice'));
       // متن‌های بلند را تکه‌تکه می‌خوانیم تا بعضی مرورگرها وسط کار قطع نکنند
       const parts = clean.match(/[^.!?؟。！？\n]+[.!?؟。！？\n]*/g) || [clean];
       parts.forEach((p, i) => {
@@ -639,7 +664,10 @@
         speechSynthesis.speak(u);
       });
     }
-    function stopSpeaking() { if (canSpeak()) speechSynthesis.cancel(); }
+    function stopSpeaking() {
+      if (serverAudio) { serverAudio.pause(); serverAudio = null; }
+      if (canSpeak()) speechSynthesis.cancel();
+    }
 
     // «🧠 حافظه» → آیکون + برچسب، تا روی موبایل فقط آیکون نمایش داده شود
     // آیکون همیشه از متن انگلیسی گرفته می‌شود تا ترجمه‌ی خودکار آن را خراب نکند
