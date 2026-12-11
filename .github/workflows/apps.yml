@@ -1,0 +1,152 @@
+# ساخت اپ‌های Amifit Video برای ویندوز، مک، لینوکس، اندروید و iOS.
+# اپ‌ها فقط یک پوسته‌اند که نسخه‌ی آنلاین ادیتور را باز می‌کنند، پس هر به‌روزرسانی سایت فوراً در همه‌ی اپ‌ها هم هست.
+# اجرا: از تب Actions → «Build apps» → Run workflow، یا با ساختن تگی مثل apps-v1.0.0 (که یک Release با همه‌ی فایل‌ها می‌سازد).
+name: Build apps
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'آدرس ادیتور (خالی = همان apps/app.config.json)'
+        required: false
+  push:
+    tags: ['apps-v*']
+  pull_request:
+    paths: ['apps/**', '.github/workflows/apps.yml']
+
+permissions:
+  contents: read
+
+env:
+  AMIFIT_URL: ${{ inputs.url }}
+
+jobs:
+  desktop:
+    name: Desktop (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: apps/desktop
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Copy shared files
+        run: |
+          cp ../app.config.json ../offline.html ../assets/icon.png .
+          if [ -n "$AMIFIT_URL" ]; then node -e "const f='app.config.json',c=require('./'+f);c.url=process.env.AMIFIT_URL;require('fs').writeFileSync(f,JSON.stringify(c,null,2))"; fi
+      - run: npm install --no-audit --no-fund
+      - name: Build installer
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ runner.os }}
+          path: |
+            apps/desktop/dist/*.exe
+            apps/desktop/dist/*.dmg
+            apps/desktop/dist/*.AppImage
+            apps/desktop/dist/*.deb
+          if-no-files-found: error
+
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm install --no-audit --no-fund
+      - run: node prepare.mjs
+      - run: npx cap add android
+      - run: npx capacitor-assets generate --android --iconBackgroundColor '#0e1016' --splashBackgroundColor '#0e1016'
+      - run: npx cap sync android
+      - name: Build APK (for direct install)
+        working-directory: apps/mobile/android
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Build signed release (only if signing secrets are set)
+        working-directory: apps/mobile/android
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "No signing secrets; skipping release build."; exit 0; fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          ./gradlew --no-daemon assembleRelease bundleRelease \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.jks" \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+      - name: Collect files
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/Amifit-Video-android.apk
+          [ -f android/app/build/outputs/apk/release/app-release.apk ] && cp android/app/build/outputs/apk/release/app-release.apk out/Amifit-Video-android-release.apk || true
+          [ -f android/app/build/outputs/bundle/release/app-release.aab ] && cp android/app/build/outputs/bundle/release/app-release.aab out/Amifit-Video-android-release.aab || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: apps/mobile/out/*
+          if-no-files-found: error
+
+  ios:
+    name: iOS
+    runs-on: xcode-27
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-audit --no-fund
+      - run: node prepare.mjs
+      - run: npx cap add ios
+      - run: npx capacitor-assets generate --ios --iconBackgroundColor '#0e1016' --splashBackgroundColor '#0e1016'
+      - run: npx cap sync ios
+      - name: Build (simulator, unsigned)
+        # برای نصب روی آیفون واقعی و App Store امضا با حساب Apple Developer لازم است (راهنما در apps/README.md).
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphonesimulator -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          cd build/Build/Products/Release-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/Amifit-Video-ios-simulator.zip" App.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator
+          path: Amifit-Video-ios-simulator.zip
+          if-no-files-found: error
+
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/apps-v')
+    needs: [desktop, android, ios]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --title "Amifit Video apps $GITHUB_REF_NAME" --notes "اپ‌های Amifit Video. این اپ‌ها همیشه آخرین نسخه‌ی آنلاین ادیتور را باز می‌کنند."

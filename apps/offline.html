@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Amifit Video</title>
+<style>
+  html,body{height:100%;margin:0}
+  body{display:grid;place-items:center;background:#0e1016;color:#e8eaf0;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+  .box{max-width:360px}
+  .logo{width:72px;height:72px;border-radius:18px;background:linear-gradient(135deg,#ff6a3d,#d81e5b);display:grid;place-items:center;margin:0 auto 18px;font:800 34px system-ui;color:#fff}
+  h1{font-size:20px;margin:0 0 8px}
+  p{color:#8d95a5;line-height:1.9;margin:0 0 20px;font-size:14px}
+  button{background:#ff4d42;color:#fff;border:0;border-radius:12px;padding:12px 28px;font:inherit;font-size:15px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="logo">A</div>
+  <h1>اتصال به اینترنت برقرار نیست</h1>
+  <p>Amifit Video همیشه آخرین نسخه را از اینترنت باز می‌کند تا خودکار به‌روز بماند. اینترنت را بررسی کنید و دوباره امتحان کنید.</p>
+  <button id="retry">دوباره امتحان کن</button>
+</div>
+<script>
+  var target = new URLSearchParams(location.search).get('url') || window.AMIFIT_URL || '';
+  function go(){ if (target) location.href = target; else location.reload(); }
+  document.getElementById('retry').onclick = go;
+  window.addEventListener('online', go);
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+{
+  "name": "amifit-video-desktop",
+  "productName": "Amifit Video",
+  "version": "1.0.0",
+  "description": "Amifit Video - ویرایشگر حرفه‌ای ویدئو",
+  "author": "Amifit",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.amifitai.video",
+    "productName": "Amifit Video",
+    "artifactName": "Amifit-Video-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "offline.html",
+      "app.config.json",
+      "icon.png"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Amifit Video"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.video",
+      "icon": "icon.png"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "AudioVideo",
+      "icon": "icon.png",
+      "maintainer": "Amifit",
+      "syncDesktopName": true
+    },
+    "publish": null
+  },
+  "homepage": "https://amifitai.com",
+  "desktopName": "amifit-video.desktop"
+}
