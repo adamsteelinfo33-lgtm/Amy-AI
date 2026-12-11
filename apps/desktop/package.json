@@ -21,8 +21,8 @@
     "files": ["main.js", "offline.html", "package.json"],
     "directories": { "output": "dist", "buildResources": "build" },
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64", "arm64"] }],
-      "artifactName": "Amifit-windows-${arch}-setup.${ext}"
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "artifactName": "Amifit-windows-setup.${ext}"
     },
     "nsis": {
       "oneClick": false,
