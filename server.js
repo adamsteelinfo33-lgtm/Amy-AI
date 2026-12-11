@@ -5,6 +5,7 @@ import { Readable } from 'node:stream';
 import { handleChat } from './lib/chat.js';
 import { handleTranslate } from './lib/translate.js';
 import { handleCredit } from './lib/credit.js';
+import { handleApps } from './lib/apps.js';
 import { handleTTS, handleTranscribe, handleVoices } from './lib/media.js';
 
 const PORT = Number(process.env.PORT || 3000);
@@ -13,6 +14,7 @@ const API = {
   '/api/chat': handleChat,
   '/api/translate': handleTranslate,
   '/api/credit': handleCredit,
+  '/api/apps': handleApps,
   '/api/tts': handleTTS,
   '/api/transcribe': handleTranscribe,
   '/api/voices': handleVoices,
