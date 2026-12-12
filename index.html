@@ -127,6 +127,11 @@
       max-width: calc(100% - 32px); text-align: center;
     }
     .toast.show { opacity: .92; }
+    /* اطلاعیهٔ مدیر برنامه (از /api/config) */
+    .announce { display: flex; gap: 10px; align-items: flex-start; padding: 8px 16px; background: var(--accent-soft); border-bottom: 1px solid var(--border); font-size: 14px; white-space: pre-line; }
+    .announce[hidden] { display: none; }
+    .announce span { flex: 1; }
+    .announce button { border: 0; background: transparent; color: var(--muted); font-size: 18px; line-height: 1; padding: 2px 6px; }
     /* صفحه‌ی رمز ورود */
     .gate { position: fixed; inset: 0; background: var(--bg); z-index: 40; display: grid; place-items: center; padding: 20px; }
     .gate[hidden] { display: none; }
@@ -192,6 +197,7 @@
     <button class="icon-btn" id="memoryBtn" data-i18n="memory_btn"></button>
     <button class="icon-btn" id="newChat" data-i18n="new_btn"></button>
   </header>
+  <div class="announce" id="announce" role="status" hidden><span id="announceText" dir="auto"></span><button type="button" id="announceClose" aria-label="×">×</button></div>
 
   <main id="main"><div class="wrap" id="messages"></div></main>
 
@@ -360,6 +366,16 @@
     document.querySelectorAll('.app-link').forEach((a) => a.addEventListener('click', (e) => {
       if (!appLinks[a.dataset.app]) { e.preventDefault(); toast(t('app_soon')); }
     }));
+    // ---------- اطلاعیه و تنظیمات پیش‌فرض از طرف مدیر برنامه ----------
+    fetch('/api/config', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((c) => {
+      if (!c) return;
+      if (c.defaultTone && !localStorage.getItem('amy.tone')) localStorage.setItem('amy.tone', c.defaultTone);
+      const a = c.maintenance ? { id: 'maintenance', text: '🛠 ' + (c.maintenance.text || '') } : c.announcement;
+      if (!a || !a.text.trim() || localStorage.getItem('amy.announce.seen') === String(a.id)) return;
+      $('announceText').textContent = a.text;
+      $('announce').hidden = false;
+      $('announceClose').onclick = () => { $('announce').hidden = true; localStorage.setItem('amy.announce.seen', String(a.id)); };
+    }).catch(() => {});
     fetch('/api/apps', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).then((d) => { appLinks = d || {}; renderApps(); }).catch(() => {});
     const MARKER = /\[\[\s*(یادم-بماند|قانون-جدید|فراموش-کن)\s*:\s*([\s\S]*?)\]\]/g;
 

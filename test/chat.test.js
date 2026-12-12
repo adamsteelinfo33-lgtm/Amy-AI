@@ -1,5 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+process.env.AMIFIT_DATA_DIR = mkdtempSync(join(tmpdir(), 'amifit-test-'));
 import { handleChat, sanitizeMessages } from '../lib/chat.js';
 import { resolveConfig } from '../lib/providers.js';
 import { getSystemPrompt, languageName } from '../lib/persona.js';

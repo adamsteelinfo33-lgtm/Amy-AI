@@ -6,6 +6,8 @@ import { handleChat } from './lib/chat.js';
 import { handleTranslate } from './lib/translate.js';
 import { handleCredit } from './lib/credit.js';
 import { handleApps } from './lib/apps.js';
+import { handleAdmin } from './lib/admin.js';
+import { handleConfig } from './lib/settings.js';
 import { handleTTS, handleTranscribe, handleVoices } from './lib/media.js';
 
 const PORT = Number(process.env.PORT || 3000);
@@ -15,6 +17,8 @@ const API = {
   '/api/translate': handleTranslate,
   '/api/credit': handleCredit,
   '/api/apps': handleApps,
+  '/api/admin': handleAdmin,
+  '/api/config': handleConfig,
   '/api/tts': handleTTS,
   '/api/transcribe': handleTranscribe,
   '/api/voices': handleVoices,
@@ -42,9 +46,26 @@ const STATIC = {
   '/apps/version.json': ['app-version.json', 'application/json'],
 };
 
+// پنل مدیریت: هیچ لینکی در برنامه ندارد. آدرسش با AMIFIT_ADMIN_PATH (پیش‌فرض /admin) تعیین می‌شود
+// و اگر AMIFIT_ADMIN_HOST (مثلاً admin.amifitai.com) تنظیم شود، روی آن زیردامنه در صفحهٔ اصلی باز می‌شود.
+const ADMIN_PATH = '/' + (process.env.AMIFIT_ADMIN_PATH || 'admin').trim().replace(/^\/+|\/+$/g, '');
+const ADMIN_HOST = (process.env.AMIFIT_ADMIN_HOST || '').trim().toLowerCase();
+const ADMIN_HEADERS = {
+  'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff',
+  'x-robots-tag': 'noindex, nofollow', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer',
+};
+
 createServer(async (req, res) => {
   try {
     const path = new URL(req.url, 'http://localhost').pathname;
+    const host = String(req.headers.host || '').split(':')[0].toLowerCase();
+    const adminHost = ADMIN_HOST && host === ADMIN_HOST;
+    if (path === ADMIN_PATH || path === ADMIN_PATH + '/' || (adminHost && path === '/')) {
+      res.writeHead(200, ADMIN_HEADERS);
+      return res.end(await readFile(new URL('./admin.html', import.meta.url)));
+    }
+    // روی زیردامنهٔ مدیریت فقط پنل و API در دسترس است، نه خود برنامه
+    if (adminHost && !path.startsWith('/api/')) return res.writeHead(404).end('Not found');
     const handler = API[path];
     if (handler) {
       const request = new Request(`http://localhost${path}`, {

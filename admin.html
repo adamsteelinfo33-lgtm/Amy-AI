@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>مدیریت Amifit</title>
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #f6f5fb; --panel: #fff; --text: #1d1b26; --muted: #6b6880; --accent: #6d4aff;
+      --accent-soft: #ece7ff; --border: #e4e1ee; --danger: #d6455d; --ok: #1f9d6b; --warn: #c98a00;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #14131a; --panel: #1e1c27; --text: #ecebf3; --muted: #9b98ad; --accent: #9b82ff; --accent-soft: #2a2540; --border: #2e2b3a; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Vazirmatn, Tahoma, sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; font-size: 15px; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 2; }
+    .logo { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #6d4aff, #ff6fb5); color: #fff; font-weight: 700; }
+    header h1 { font-size: 17px; margin: 0; flex: 1; }
+    nav { display: flex; gap: 6px; padding: 10px 16px 0; max-width: 1000px; margin: 0 auto; flex-wrap: wrap; }
+    nav button { border: 1px solid var(--border); background: var(--panel); border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+    nav button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+    main { max-width: 1000px; margin: 0 auto; padding: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+    .card h2 { font-size: 16px; margin: 0 0 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .stat { background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; }
+    .stat b { display: block; font-size: 22px; }
+    .stat span { color: var(--muted); font-size: 13px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .warn { color: var(--warn); }
+    .err { color: var(--danger); }
+    .chart { display: flex; align-items: flex-end; gap: 4px; height: 140px; padding-top: 8px; }
+    .bar { flex: 1; background: var(--accent); border-radius: 5px 5px 0 0; min-height: 2px; position: relative; }
+    .bar:hover::after { content: attr(data-tip); position: absolute; bottom: 100%; right: 50%; transform: translateX(50%); background: var(--text); color: var(--bg); font-size: 12px; padding: 2px 6px; border-radius: 6px; white-space: nowrap; }
+    .labels { display: flex; gap: 4px; font-size: 10px; color: var(--muted); }
+    .labels span { flex: 1; text-align: center; direction: ltr; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: right; padding: 7px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { color: var(--muted); font-weight: 500; font-size: 13px; }
+    .tablewrap { overflow-x: auto; }
+    .pill { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--accent-soft); white-space: nowrap; }
+    .pill.red { background: #fde3e8; color: var(--danger); }
+    .btn { border: 1px solid var(--border); background: var(--panel); border-radius: 9px; padding: 4px 12px; cursor: pointer; white-space: nowrap; }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); padding: 8px 22px; }
+    .btn.danger { color: var(--danger); border-color: var(--danger); }
+    .btn:disabled { opacity: .5; }
+    label.field { display: block; margin-bottom: 12px; }
+    label.field > span { display: block; font-weight: 500; margin-bottom: 4px; }
+    input[type=text], input[type=url], input[type=number], input[type=password], select, textarea {
+      width: 100%; border: 1px solid var(--border); background: var(--bg); border-radius: 10px; padding: 8px 10px;
+    }
+    input.small { width: 80px; padding: 3px 6px; }
+    textarea { min-height: 110px; resize: vertical; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .check { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .ltr { direction: ltr; unicode-bidi: isolate; }
+    #login { max-width: 380px; margin: 12vh auto; text-align: center; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 8px 18px; border-radius: 10px; opacity: 0; transition: .3s; pointer-events: none; }
+    .toast.show { opacity: .95; }
+    .avatar { width: 26px; height: 26px; border-radius: 50%; vertical-align: middle; margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <div id="login" class="card" hidden>
+    <div class="logo" style="margin:0 auto 10px">A</div>
+    <h2>مدیریت Amifit</h2>
+    <p class="muted">رمز صاحب برنامه (AMY_OWNER_CODE) را وارد کنید.</p>
+    <form id="loginForm">
+      <input type="password" id="code" autocomplete="current-password" placeholder="رمز مدیر" required />
+      <p id="loginErr" class="err" hidden></p>
+      <button class="btn primary" style="margin-top:10px">ورود</button>
+    </form>
+  </div>
+
+  <div id="app" hidden>
+    <header>
+      <div class="logo">A</div>
+      <h1>پنل مدیریت Amifit</h1>
+      <button class="btn" id="refresh">🔄 به‌روز کردن</button>
+      <button class="btn" id="logout">خروج</button>
+    </header>
+    <nav>
+      <button data-tab="dash" class="on">📊 داشبورد</button>
+      <button data-tab="users">👥 کاربران</button>
+      <button data-tab="settings">⚙️ تنظیمات</button>
+    </nav>
+    <main>
+      <section id="tab-dash">
+        <div id="warnings"></div>
+        <div class="card">
+          <h2>امروز</h2>
+          <div class="grid">
+            <div class="stat"><b id="sPeople">—</b><span>نفر فعال</span></div>
+            <div class="stat"><b id="sChat">—</b><span>پیام</span></div>
+            <div class="stat"><b id="sImage">—</b><span>عکس</span></div>
+            <div class="stat"><b id="sVideo">—</b><span>ویدئو</span></div>
+            <div class="stat"><b id="sUsers">—</b><span>حساب کاربری</span></div>
+            <div class="stat"><b id="sCredit" class="ltr">—</b><span id="sCreditLabel">اعتبار AvalAI</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>پیام‌ها در ۱۴ روز اخیر</h2>
+          <div class="chart" id="chart"></div>
+          <div class="labels" id="chartLabels"></div>
+        </div>
+        <div class="card">
+          <h2>وضعیت سرور</h2>
+          <div id="envInfo" class="muted"></div>
+        </div>
+      </section>
+
+      <section id="tab-users" hidden>
+        <div class="card">
+          <h2>حساب‌های کاربری</h2>
+          <input type="text" id="search" placeholder="جستجو با نام یا ایمیل…" style="margin-bottom:10px" />
+          <div class="tablewrap"><table>
+            <thead><tr><th>کاربر</th><th>ورود با</th><th>آخرین بازدید</th><th>پیام امروز</th><th>سقف پیام روزانه</th><th>وضعیت</th><th></th></tr></thead>
+            <tbody id="usersBody"></tbody>
+          </table></div>
+          <p id="usersEmpty" class="muted" hidden></p>
+        </div>
+        <div class="card">
+          <h2>مهمان‌های امروز (بدون حساب)</h2>
+          <p class="muted">کسانی که بدون ورود به حساب از Amifit استفاده کرده‌اند، با یک شناسهٔ ناشناس (از روی IP) نشان داده می‌شوند.</p>
+          <div class="tablewrap"><table>
+            <thead><tr><th>شناسه</th><th>پیام</th><th>عکس</th><th>ویدئو</th><th>آخرین فعالیت</th><th>وضعیت</th><th></th></tr></thead>
+            <tbody id="guestsBody"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <section id="tab-settings" hidden>
+        <form id="settingsForm">
+          <div class="card">
+            <h2>📢 اطلاعیه برای همهٔ کاربران</h2>
+            <label class="check"><input type="checkbox" name="announcement.active" /> نمایش اطلاعیه بالای برنامه</label>
+            <label class="field"><span>متن اطلاعیه</span><textarea name="announcement.text" style="min-height:70px" maxlength="1000"></textarea></label>
+          </div>
+          <div class="card">
+            <h2>🚦 سقف استفادهٔ روزانهٔ هر نفر</h2>
+            <p class="muted">۰ یعنی نامحدود. برای هر کاربر می‌توانید در بخش «کاربران» سقف جداگانه بگذارید.</p>
+            <div class="row">
+              <label class="field"><span>پیام چت</span><input type="number" min="0" name="limits.chat" /></label>
+              <label class="field"><span>ساخت عکس</span><input type="number" min="0" name="limits.image" /></label>
+              <label class="field"><span>ساخت ویدئو</span><input type="number" min="0" name="limits.video" /></label>
+            </div>
+          </div>
+          <div class="card">
+            <h2>🤖 هوش مصنوعی</h2>
+            <div class="row">
+              <label class="field"><span>مدل پیش‌فرض</span><input type="text" class="ltr" name="defaultModel" placeholder="خالی = AI_MODEL" /></label>
+              <label class="field"><span>لحن پیش‌فرض</span>
+                <select name="defaultTone">
+                  <option value="">انتخاب خود برنامه</option>
+                  <option value="friendly">دوستانه</option><option value="funny">شوخ</option><option value="teacher">معلم</option>
+                  <option value="coach">مربی</option><option value="formal">رسمی</option><option value="brief">کوتاه</option>
+                </select>
+              </label>
+            </div>
+            <label class="field"><span>شخصیت و دستورالعمل Amifit (System prompt)</span>
+              <textarea name="systemPrompt" placeholder="خالی = متن پیش‌فرض Amifit"></textarea>
+              <span class="muted">اینجا می‌نویسید Amifit کیست و چطور رفتار کند. قوانین حافظه و زبان خودکار اضافه می‌شوند.</span>
+            </label>
+          </div>
+          <div class="card">
+            <h2>🔗 لینک برنامه‌های جانبی</h2>
+            <div class="row">
+              <label class="field"><span>Amifit Voice</span><input type="url" class="ltr" name="appLinks.voice" placeholder="https://…" /></label>
+              <label class="field"><span>Amifit Creator</span><input type="url" class="ltr" name="appLinks.creator" placeholder="https://…" /></label>
+            </div>
+          </div>
+          <div class="card">
+            <h2>🛠 حالت‌ها</h2>
+            <label class="check"><input type="checkbox" name="signupsOpen" /> ثبت‌نام کاربر جدید آزاد است</label>
+            <label class="check"><input type="checkbox" name="maintenance.active" /> حالت تعمیر (چت برای همه موقتاً بسته شود)</label>
+            <label class="field"><span>پیام حالت تعمیر</span><input type="text" name="maintenance.text" maxlength="500" placeholder="Amifit چند دقیقه در حال به‌روزرسانی است…" /></label>
+          </div>
+          <button class="btn primary">💾 ذخیرهٔ تنظیمات</button>
+          <span class="muted" style="margin-right:10px">تغییرات بلافاصله اعمال می‌شوند؛ نیازی به استقرار دوباره نیست.</span>
+        </form>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const KEY = 'amifit.admin';
+    let data = null;
+    const fa = (n) => Number(n || 0).toLocaleString('fa-IR');
+    const when = (v) => {
+      if (!v) return '—';
+      const d = new Date(v);
+      return isNaN(d) ? '—' : d.toLocaleString('fa-IR', { dateStyle: 'short', timeStyle: 'short' });
+    };
+    function toast(msg) {
+      const t = $('toast'); t.textContent = msg; t.classList.add('show');
+      clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+    function el(tag, props = {}, ...kids) {
+      const e = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) {
+        if (k === 'class') e.className = v; else if (k.startsWith('on')) e[k] = v; else if (v != null) e.setAttribute(k, v);
+      }
+      for (const kid of kids) if (kid != null) e.append(kid);
+      return e;
+    }
+
+    async function api(method = 'GET', body) {
+      const res = await fetch('/api/admin', {
+        method, cache: 'no-store', credentials: 'same-origin',
+        headers: { 'x-amy-owner': localStorage.getItem(KEY) || '', ...(body ? { 'content-type': 'application/json' } : {}) },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.status === 404) { const e = new Error('auth'); e.auth = true; throw e; }
+      if (!res.ok) throw new Error(json.error || 'خطا ' + res.status);
+      return json;
+    }
+
+    function showLogin(msg) {
+      $('app').hidden = true; $('login').hidden = false;
+      $('loginErr').hidden = !msg; $('loginErr').textContent = msg || '';
+      $('code').focus();
+    }
+    $('loginForm').onsubmit = async (e) => {
+      e.preventDefault();
+      localStorage.setItem(KEY, $('code').value.trim());
+      await load(true);
+    };
+    $('logout').onclick = () => { localStorage.removeItem(KEY); data = null; showLogin(); };
+    $('refresh').onclick = () => load();
+
+    async function load(fromLogin) {
+      try {
+        data = await api();
+        $('login').hidden = true; $('app').hidden = false;
+        render();
+        if (fromLogin) $('code').value = '';
+      } catch (err) {
+        if (err.auth) { if (fromLogin || localStorage.getItem(KEY)) localStorage.removeItem(KEY); return showLogin(fromLogin ? 'رمز درست نیست.' : ''); }
+        if ($('app').hidden) showLogin(err.message); else toast('⚠️ ' + err.message);
+      }
+    }
+
+    // ---------- تب‌ها ----------
+    document.querySelectorAll('nav button').forEach((b) => b.onclick = () => {
+      document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
+      for (const id of ['dash', 'users', 'settings']) $('tab-' + id).hidden = id !== b.dataset.tab;
+    });
+
+    function render() { renderDash(); renderUsers(); fillSettings(); }
+
+    // ---------- داشبورد ----------
+    function renderDash() {
+      const { usage, users, credit, env } = data;
+      const t = usage.series[usage.series.length - 1] || {};
+      $('sPeople').textContent = fa(t.people); $('sChat').textContent = fa(t.chat);
+      $('sImage').textContent = fa(t.image); $('sVideo').textContent = fa(t.video);
+      $('sUsers').textContent = data.accounts ? fa(users.length) : '—';
+      if (credit?.available && credit.main) {
+        const unit = credit.main.unit === 'IRT' ? ' تومان' : credit.main.unit === 'IRR' ? ' ریال' : '';
+        $('sCredit').textContent = credit.main.value.toLocaleString('fa-IR', { maximumFractionDigits: 2 }) + unit;
+        $('sCreditLabel').textContent = 'اعتبار باقی‌ماندهٔ AvalAI';
+      } else {
+        $('sCredit').textContent = '—';
+        $('sCreditLabel').textContent = credit?.reason === 'provider' ? 'اعتبار (فقط برای AvalAI)' : 'اعتبار AvalAI خوانده نشد';
+      }
+      const max = Math.max(1, ...usage.series.map((d) => d.chat));
+      $('chart').replaceChildren(...usage.series.map((d) =>
+        el('div', { class: 'bar', style: `height:${(d.chat / max) * 100}%`, 'data-tip': `${fa(d.chat)} پیام، ${fa(d.people)} نفر` })));
+      $('chartLabels').replaceChildren(...usage.series.map((d) => el('span', {}, d.day.slice(5))));
+
+      const warns = [];
+      if (data.settings.maintenance.active) warns.push('🛠 حالت تعمیر روشن است؛ کاربران فعلاً نمی‌توانند چت کنند.');
+      if (!env.accessCode && !data.accounts) warns.push('ℹ️ برنامه بدون رمز ورود و بدون حساب کاربری باز است؛ هر کسی لینک را داشته باشد می‌تواند از اعتبار شما استفاده کند. سقف روزانه را تنظیم کنید.');
+      $('warnings').replaceChildren(...warns.map((w) => el('div', { class: 'card warn' }, w)));
+
+      $('envInfo').replaceChildren(
+        el('div', {}, 'سرویس هوش مصنوعی: ', el('b', { class: 'ltr' }, env.provider), env.model ? ' — مدل ' : '', env.model ? el('b', { class: 'ltr' }, env.model) : ''),
+        el('div', {}, 'رمز ورود دوستان (AMY_ACCESS_CODE): ', env.accessCode ? 'فعال ✓' : 'خاموش'),
+        el('div', {}, 'حساب‌های کاربری: ', data.accounts ? 'فعال ✓' : 'هنوز نصب نشده'),
+        el('div', {}, 'داده‌ها (تنظیمات، آمار، کاربران) در دیسک «data» لیارا ذخیره می‌شوند؛ اگر دیسک نسازید با هر استقرار پاک می‌شوند.'),
+      );
+    }
+
+    // ---------- کاربران ----------
+    const todayOf = (key) => data.usage.people.find((p) => p.key === key) || {};
+    async function control(key, patch, okMsg) {
+      try { await api('POST', { action: 'control', key, ...patch }); toast(okMsg); await load(); }
+      catch (err) { toast('⚠️ ' + err.message); }
+    }
+    function limitInput(key, value, kind = 'chat') {
+      const inp = el('input', { type: 'number', min: '0', class: 'small', placeholder: 'عمومی', title: 'خالی = سقف عمومی، ۰ = نامحدود' });
+      if (value != null) inp.value = value;
+      inp.onchange = () => control(key, { limits: { [kind]: inp.value === '' ? null : Number(inp.value) } }, 'سقف ذخیره شد ✓');
+      return inp;
+    }
+    function blockBtn(key, blocked, name) {
+      return el('button', {
+        class: 'btn' + (blocked ? '' : ' danger'),
+        onclick: () => {
+          if (!blocked && !confirm(`دسترسی «${name}» بسته شود؟`)) return;
+          control(key, { blocked: !blocked }, blocked ? 'دسترسی باز شد ✓' : 'مسدود شد ✓');
+        },
+      }, blocked ? 'باز کردن' : 'مسدود کردن');
+    }
+    function renderUsers() {
+      const q = $('search').value.trim().toLowerCase();
+      const users = data.users.filter((u) => !q || (u.name + ' ' + u.email).toLowerCase().includes(q))
+        .sort((a, b) => String(b.lastSeenAt || b.lastLoginAt || '').localeCompare(String(a.lastSeenAt || a.lastLoginAt || '')));
+      $('usersBody').replaceChildren(...users.map((u) => {
+        const key = 'u:' + u.id;
+        const who = el('td', {},
+          u.picture ? el('img', { class: 'avatar', src: u.picture, alt: '', referrerpolicy: 'no-referrer' }) : null,
+          el('b', {}, u.name || '—'), u.role === 'admin' ? el('span', { class: 'pill' }, ' مدیر ') : null,
+          el('div', { class: 'muted ltr' }, u.email));
+        return el('tr', {},
+          who,
+          el('td', {}, u.provider === 'google' ? 'گوگل' : u.provider === 'password' ? 'ایمیل و رمز' : u.provider || '—'),
+          el('td', { class: 'muted' }, when(u.lastSeenAt || u.lastLoginAt)),
+          el('td', {}, fa(todayOf(key).chat)),
+          el('td', {}, limitInput(key, u.dailyLimit)),
+          el('td', {}, u.blocked ? el('span', { class: 'pill red' }, 'مسدود') : el('span', { class: 'pill' }, 'فعال')),
+          el('td', {}, u.role === 'admin' ? '' : blockBtn(key, u.blocked, u.name || u.email)));
+      }));
+      $('usersEmpty').hidden = users.length > 0;
+      $('usersEmpty').textContent = !data.accounts ? 'بخش ورود و ثبت‌نام هنوز روی سرور نصب نشده؛ بعد از نصب، کاربران اینجا دیده می‌شوند.' : q ? 'کسی پیدا نشد.' : 'هنوز کسی ثبت‌نام نکرده.';
+
+      // مهمان‌ها: مصرف امروز + کسانی که قبلاً مسدود یا محدود شده‌اند
+      const guestKeys = new Set([...data.usage.people.map((p) => p.key), ...Object.keys(data.controls)].filter((k) => k.startsWith('ip:')));
+      $('guestsBody').replaceChildren(...[...guestKeys].map((key) => {
+        const row = todayOf(key); const c = data.controls[key] || {};
+        return el('tr', {},
+          el('td', { class: 'ltr muted' }, key.slice(3, 11)),
+          el('td', {}, fa(row.chat), ' / ', limitInput(key, c.limits?.chat, 'chat')),
+          el('td', {}, fa(row.image), ' / ', limitInput(key, c.limits?.image, 'image')),
+          el('td', {}, fa(row.video), ' / ', limitInput(key, c.limits?.video, 'video')),
+          el('td', { class: 'muted' }, when(row.last)),
+          el('td', {}, c.blocked ? el('span', { class: 'pill red' }, 'مسدود') : el('span', { class: 'pill' }, 'فعال')),
+          el('td', {}, blockBtn(key, !!c.blocked, 'این مهمان')));
+      }));
+      if (!guestKeys.size) $('guestsBody').replaceChildren(el('tr', {}, el('td', { colspan: '7', class: 'muted' }, 'امروز مهمانی نبوده.')));
+    }
+    $('search').oninput = () => data && renderUsers();
+
+    // ---------- تنظیمات ----------
+    const getPath = (obj, path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), obj);
+    function fillSettings() {
+      const s = data.settings;
+      for (const inp of $('settingsForm').elements) {
+        if (!inp.name) continue;
+        const v = getPath(s, inp.name);
+        if (inp.type === 'checkbox') inp.checked = !!v; else inp.value = v ?? '';
+      }
+      $('settingsForm').elements['appLinks.voice'].placeholder = data.env.appLinks.voice || 'https://…';
+      $('settingsForm').elements['appLinks.creator'].placeholder = data.env.appLinks.creator || 'https://…';
+    }
+    $('settingsForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const out = {};
+      for (const inp of e.target.elements) {
+        if (!inp.name) continue;
+        const v = inp.type === 'checkbox' ? inp.checked : inp.type === 'number' ? Number(inp.value || 0) : inp.value;
+        const parts = inp.name.split('.');
+        let o = out; while (parts.length > 1) { const k = parts.shift(); o = o[k] ||= {}; }
+        o[parts[0]] = v;
+      }
+      if (out.maintenance.active && !data.settings.maintenance.active && !confirm('با روشن کردن حالت تعمیر، هیچ‌کس نمی‌تواند چت کند. مطمئنید؟')) return;
+      try {
+        const r = await api('POST', { action: 'settings', settings: out });
+        data.settings = r.settings; fillSettings(); renderDash(); toast('ذخیره شد ✓');
+      } catch (err) { toast('⚠️ ' + err.message); }
+    };
+
+    load();
+  </script>
+</body>
+</html>
