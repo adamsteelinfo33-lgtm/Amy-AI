@@ -7,6 +7,7 @@ import { handleTranslate } from './lib/translate.js';
 import { handleCredit } from './lib/credit.js';
 import { handleApps } from './lib/apps.js';
 import { handleTTS, handleTranscribe, handleVoices } from './lib/media.js';
+import { handleImage, handleVideo, handleStudio } from './lib/studio.js';
 
 const PORT = Number(process.env.PORT || 3000);
 
@@ -18,6 +19,9 @@ const API = {
   '/api/tts': handleTTS,
   '/api/transcribe': handleTranscribe,
   '/api/voices': handleVoices,
+  '/api/image': handleImage,
+  '/api/video': handleVideo,
+  '/api/studio': handleStudio,
 };
 
 // فقط همین فایل‌ها به مرورگر داده می‌شوند (کد سرور و تنظیمات هرگز)
@@ -38,16 +42,19 @@ const STATIC = {
   '/video/manifest.webmanifest': ['video/manifest.webmanifest', 'application/manifest+json'],
   '/video/sw.js': ['video/sw.js', 'text/javascript'],
   '/video/icon.svg': ['video/icon.svg', 'image/svg+xml'],
+  '/studio': ['studio/index.html', 'text/html'],
+  '/studio/': ['studio/index.html', 'text/html'],
   '/download': ['download.html', 'text/html'],
   '/apps/version.json': ['app-version.json', 'application/json'],
 };
 
 createServer(async (req, res) => {
   try {
-    const path = new URL(req.url, 'http://localhost').pathname;
+    const url = new URL(req.url, 'http://localhost');
+    const path = url.pathname;
     const handler = API[path];
     if (handler) {
-      const request = new Request(`http://localhost${path}`, {
+      const request = new Request(`http://localhost${path}${url.search}`, {
         method: req.method,
         headers: req.headers,
         body: req.method === 'POST' ? Readable.toWeb(req) : undefined,

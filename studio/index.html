@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Amifit Studio – ساخت عکس، ویدئو و صدا</title>
+  <link rel="canonical" href="https://amifitai.com/studio" />
+  <meta name="description" content="استودیوی Amifit AI: ساخت عکس و ویدئو از متن، ویرایش عکس، طراحی پوستر، ساخت و ویرایش صدا" />
+  <meta name="theme-color" content="#6d4aff" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f5fb; --panel: #ffffff; --text: #1d1b26; --muted: #6b6880;
+      --accent: #6d4aff; --accent-soft: #ece7ff; --border: #e4e1ee; --danger: #d6455d; --warn-bg: #fff6e0; --warn: #8a5a00;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14131a; --panel: #1e1c27; --text: #ecebf3; --muted: #9b98ad;
+        --accent: #9b82ff; --accent-soft: #2a2540; --border: #2e2b3a; --warn-bg: #3a2f12; --warn: #ffd48a;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body { font-family: 'Vazirmatn', Tahoma, sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.8; }
+    button, input, select, textarea { font-family: inherit; font-size: 14px; }
+    header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; }
+    .logo { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #6d4aff, #ff6fb5); color: #fff; font-weight: 700; flex-shrink: 0; }
+    header h1 { font-size: 17px; margin: 0; }
+    header .sub { font-size: 12px; color: var(--muted); }
+    .spacer { flex: 1; }
+    a.btn, button { border: 1px solid var(--border); background: var(--panel); color: var(--text); border-radius: 10px; padding: 7px 12px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    button:disabled { opacity: .55; cursor: default; }
+    .pri { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+    .tabs { display: flex; gap: 6px; padding: 12px 16px 0; max-width: 980px; margin: 0 auto; overflow-x: auto; }
+    .tabs button { border-radius: 12px 12px 0 0; border-bottom: none; white-space: nowrap; }
+    .tabs button.act { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 700; }
+    main { max-width: 980px; margin: 0 auto; padding: 0 16px 40px; }
+    .pane { display: none; background: var(--panel); border: 1px solid var(--border); border-radius: 0 14px 14px 14px; padding: 16px; }
+    .pane.act { display: block; }
+    textarea, input[type=text], input[type=number], select { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+    textarea { resize: vertical; min-height: 90px; line-height: 1.8; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+    .row > label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 150px; font-size: 13px; color: var(--muted); }
+    .mut { color: var(--muted); font-size: 13px; }
+    .warn { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 8px 12px; font-size: 13px; margin: 10px 0; }
+    .err { color: var(--danger); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+    .chips button { font-size: 13px; padding: 4px 10px; border-radius: 99px; }
+    .chips button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 16px; }
+    .card { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
+    .card img, .card video, .card audio { width: 100%; display: block; background: #000; }
+    .card audio { background: transparent; }
+    .card .meta { padding: 6px 10px; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .card .acts { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; }
+    .card .acts button { font-size: 12px; padding: 3px 8px; }
+    .bar { height: 8px; border-radius: 99px; background: var(--accent-soft); overflow: hidden; margin: 8px 0; }
+    .bar > i { display: block; height: 100%; width: 5%; background: var(--accent); transition: width .5s; }
+    .bar.indet > i { width: 30%; animation: indet 1.4s infinite ease-in-out; }
+    @keyframes indet { 0% { margin-inline-start: -30%; } 100% { margin-inline-start: 100%; } }
+    .job { border: 1px dashed var(--border); border-radius: 12px; padding: 10px; margin-top: 10px; }
+    .preview { position: relative; display: flex; gap: 10px; align-items: center; }
+    .preview img { max-height: 70px; border-radius: 8px; }
+    .editor { display: grid; grid-template-columns: 1fr 300px; gap: 16px; }
+    @media (max-width: 760px) { .editor { grid-template-columns: 1fr; } }
+    .canvasWrap { background: repeating-conic-gradient(#8882 0 25%, transparent 0 50%) 50% / 20px 20px; border-radius: 12px; display: grid; place-items: center; padding: 8px; min-height: 260px; }
+    #dCanvas { max-width: 100%; max-height: 70vh; border-radius: 6px; box-shadow: 0 2px 12px #0003; }
+    .ctl { display: flex; flex-direction: column; gap: 8px; }
+    .ctl h4 { margin: 8px 0 0; font-size: 14px; }
+    .ctl input[type=range] { width: 100%; }
+    .slider { display: grid; grid-template-columns: 90px 1fr; align-items: center; font-size: 13px; }
+    .wave { width: 100%; height: 110px; background: var(--bg); border-radius: 10px; border: 1px solid var(--border); display: block; }
+    #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(120px); background: #222; color: #fff; padding: 10px 16px; border-radius: 12px; max-width: 90vw; transition: transform .3s; z-index: 20; font-size: 14px; }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    .hideS { }
+    @media (max-width: 560px) { .hideS { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">A</div>
+    <div>
+      <h1>Amifit Studio</h1>
+      <div class="sub" id="status">ساخت عکس، ویدئو و صدا</div>
+    </div>
+    <div class="spacer"></div>
+    <a class="btn" href="/video/">🎬 <span class="hideS">ادیتور ویدئو</span></a>
+    <a class="btn" href="/">💬 <span class="hideS">چت</span></a>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button data-tab="image" class="act">🖼 عکس</button>
+    <button data-tab="video">🎬 ویدئو</button>
+    <button data-tab="audio">🔊 صدا</button>
+    <button data-tab="design">🎨 ویرایش و طراحی</button>
+  </nav>
+
+  <main>
+    <!-- ================= عکس ================= -->
+    <section class="pane act" id="p-image">
+      <p class="mut">به فارسی بنویسید چه عکسی می‌خواهید. اگر عکسی انتخاب کنید، هوش مصنوعی همان را طبق متن شما ویرایش می‌کند (مثلاً «پس‌زمینه را ساحل کن»).</p>
+      <textarea id="imgPrompt" placeholder="مثلاً: یک گربه‌ی نارنجی با عینک آفتابی روی موتور، سبک کارتونی، رنگ‌های شاد"></textarea>
+      <div class="chips" id="imgStyles"></div>
+      <div class="row">
+        <label>قاب<select id="imgAspect"><option value="square">مربع (پست اینستاگرام)</option><option value="portrait">عمودی (استوری)</option><option value="landscape">افقی</option></select></label>
+        <label>کیفیت<select id="imgQuality"><option value="low">اقتصادی (ارزان‌ترین)</option><option value="medium">معمولی</option><option value="high">عالی (گران‌تر)</option></select></label>
+      </div>
+      <div class="row">
+        <button id="imgPick">📎 عکس برای ویرایش (اختیاری)</button>
+        <input type="file" id="imgFile" accept="image/png,image/jpeg,image/webp" hidden />
+        <div class="preview" id="imgSrcPrev"></div>
+      </div>
+      <div class="warn" id="imgCost"></div>
+      <div class="row">
+        <button class="pri" id="imgGo">✨ ساخت عکس</button>
+        <button id="imgBetter" title="متن شما را با هوش مصنوعی کامل‌تر می‌کند (خیلی ارزان)">🪄 بهتر کردن متن</button>
+      </div>
+      <div id="imgJob"></div>
+      <div class="gallery" id="imgGallery"></div>
+    </section>
+
+    <!-- ================= ویدئو ================= -->
+    <section class="pane" id="p-video">
+      <p class="mut">متن را بنویسید تا ویدئو ساخته شود. می‌توانید یک عکس هم بدهید تا ویدئو از همان عکس شروع شود و جان بگیرد. ساخت ویدئو چند دقیقه طول می‌کشد؛ می‌توانید صفحه را ببندید و بعداً برگردید.</p>
+      <textarea id="vidPrompt" placeholder="مثلاً: نمای نزدیک از فنجان چای داغ روی میز چوبی کنار پنجره‌ی بارانی، بخار آرام بالا می‌رود، نور گرم عصر"></textarea>
+      <div class="row">
+        <label>قاب<select id="vidAspect"><option value="portrait">عمودی (ریلز و استوری)</option><option value="landscape">افقی (یوتیوب)</option></select></label>
+        <label>مدت<select id="vidSeconds"><option value="4">۴ ثانیه</option><option value="8">۸ ثانیه</option><option value="12">۱۲ ثانیه</option></select></label>
+      </div>
+      <div class="row">
+        <button id="vidPick">📎 عکس شروع (اختیاری)</button>
+        <input type="file" id="vidFile" accept="image/png,image/jpeg,image/webp" hidden />
+        <div class="preview" id="vidSrcPrev"></div>
+      </div>
+      <div class="warn" id="vidCost"></div>
+      <div class="row">
+        <button class="pri" id="vidGo">🎬 ساخت ویدئو</button>
+        <button id="vidBetter">🪄 بهتر کردن متن</button>
+      </div>
+      <div id="vidJobs"></div>
+      <div class="gallery" id="vidGallery"></div>
+    </section>
+
+    <!-- ================= صدا ================= -->
+    <section class="pane" id="p-audio">
+      <h3 style="margin-top:0">🗣 تبدیل متن به گفتار</h3>
+      <textarea id="ttsText" placeholder="متنی که می‌خواهید خوانده شود…"></textarea>
+      <div class="row">
+        <label>گوینده<select id="ttsVoice"></select></label>
+        <label>لحن (فقط برای گوینده‌های Gemini)<select id="ttsStyle"><option value="">معمولی</option><option value="warm and friendly">گرم و صمیمی</option><option value="cheerful and energetic">شاد و پرانرژی</option><option value="calm and soothing">آرام</option><option value="serious news anchor">رسمی و خبری</option><option value="whispering">آهسته و نجوا</option><option value="dramatic storyteller">قصه‌گو</option></select></label>
+      </div>
+      <div class="warn">خواندن متن هزینه‌ی خیلی کمی دارد (چند صفحه متن کمتر از یک سنت دلار).</div>
+      <div class="row"><button class="pri" id="ttsGo">🔊 بساز</button></div>
+
+      <h3>🎙 ضبط صدا</h3>
+      <div class="row"><button id="recBtn">⏺ شروع ضبط</button><span class="mut" id="recTime"></span><button id="audPick">📂 باز کردن فایل صوتی</button><input type="file" id="audFile" accept="audio/*,video/*" hidden /></div>
+
+      <h3>✂️ ویرایش صدا <span class="mut">(رایگان، داخل همین گوشی/کامپیوتر)</span></h3>
+      <p class="mut" id="audEmpty">یک صدا بسازید، ضبط کنید یا فایل باز کنید تا اینجا ویرایشش کنید.</p>
+      <div id="audEditor" hidden>
+        <canvas class="wave" id="wave" width="900" height="110"></canvas>
+        <div class="row">
+          <label>شروع (ثانیه)<input type="number" id="aStart" min="0" step="0.1" value="0" /></label>
+          <label>پایان (ثانیه)<input type="number" id="aEnd" min="0" step="0.1" value="0" /></label>
+          <label>بلندی صدا<input type="range" id="aVol" min="0" max="3" step="0.05" value="1" /></label>
+          <label>سرعت<select id="aSpeed"><option value="0.75">۰٫۷۵×</option><option value="1" selected>۱× (معمولی)</option><option value="1.25">۱٫۲۵×</option><option value="1.5">۱٫۵×</option><option value="2">۲×</option></select></label>
+        </div>
+        <div class="row">
+          <label>محو شدن اول (ثانیه)<input type="number" id="aFadeIn" min="0" step="0.1" value="0" /></label>
+          <label>محو شدن آخر (ثانیه)<input type="number" id="aFadeOut" min="0" step="0.1" value="0" /></label>
+          <label>افکت<select id="aFx"><option value="">بدون افکت</option><option value="echo">اکو</option><option value="radio">صدای رادیو/تلفن</option><option value="deep">بم‌تر</option><option value="chipmunk">زیرتر (کارتونی)</option><option value="reverse">برعکس</option></select></label>
+          <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="aNorm" checked /> یکسان‌سازی بلندی</label>
+        </div>
+        <div class="row">
+          <button id="aPlay">▶ پخش نتیجه</button>
+          <button class="pri" id="aSave">💾 دانلود WAV</button>
+          <button id="aToEditor">🎬 به ادیتور ویدئو</button>
+        </div>
+      </div>
+      <div class="gallery" id="audGallery"></div>
+    </section>
+
+    <!-- ================= ویرایش و طراحی ================= -->
+    <section class="pane" id="p-design">
+      <p class="mut">ویرایش عکس و طراحی پوستر، کاملاً رایگان و داخل همین دستگاه (بدون هوش مصنوعی و بدون هزینه).</p>
+      <div class="row">
+        <button id="dOpen">📂 باز کردن عکس</button><input type="file" id="dFile" accept="image/*" hidden />
+        <select id="dTemplate" style="width:auto"><option value="">قالب پوستر خالی…</option></select>
+      </div>
+      <div class="editor">
+        <div class="canvasWrap"><canvas id="dCanvas" width="1080" height="1080"></canvas></div>
+        <div class="ctl">
+          <h4>اندازه</h4>
+          <select id="dCrop"><option value="orig">اندازه‌ی اصلی</option><option value="1:1">مربع ۱:۱</option><option value="4:5">پست ۴:۵</option><option value="9:16">استوری ۹:۱۶</option><option value="16:9">افقی ۱۶:۹</option></select>
+          <div class="row" style="margin:0"><button id="dRot">⟳ چرخش</button><button id="dFlip">⇋ آینه</button><button id="dReset">↺ از نو</button></div>
+          <h4>فیلتر</h4>
+          <div class="chips" id="dPresets"></div>
+          <div class="slider"><span>روشنایی</span><input type="range" id="fB" min="40" max="180" value="100" /></div>
+          <div class="slider"><span>کنتراست</span><input type="range" id="fC" min="40" max="180" value="100" /></div>
+          <div class="slider"><span>رنگ</span><input type="range" id="fS" min="0" max="250" value="100" /></div>
+          <div class="slider"><span>تاری</span><input type="range" id="fBl" min="0" max="12" value="0" /></div>
+          <div class="slider"><span>تیرگی لبه‌ها</span><input type="range" id="fV" min="0" max="100" value="0" /></div>
+          <h4>نوشته</h4>
+          <input type="text" id="tTitle" placeholder="تیتر" />
+          <input type="text" id="tSub" placeholder="متن کوچک‌تر (اختیاری)" />
+          <div class="row" style="margin:0">
+            <select id="tPos" style="flex:1"><option value="bottom">پایین</option><option value="center">وسط</option><option value="top">بالا</option></select>
+            <input type="color" id="tColor" value="#ffffff" title="رنگ نوشته" />
+            <input type="color" id="tBox" value="#000000" title="رنگ نوار پشت نوشته" />
+            <label style="flex-direction:row;gap:4px;font-size:13px;flex:0"><input type="checkbox" id="tBand" checked />نوار</label>
+          </div>
+          <div class="slider"><span>اندازه نوشته</span><input type="range" id="tSize" min="3" max="14" value="7" /></div>
+          <input type="text" id="tStick" placeholder="استیکر/ایموجی، مثلاً 🔥 یا ✨" />
+          <div class="row">
+            <button class="pri" id="dSave">💾 دانلود PNG</button>
+            <button id="dToEditor">🎬 به ادیتور ویدئو</button>
+            <button id="dToAi">🪄 ویرایش با هوش مصنوعی</button>
+            <button id="dToVideo">🎞 ساخت ویدئو از این عکس</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="toast" role="status"></div>
+
+  <script>
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    function toast(text) {
+      const t = $('toast'); t.textContent = text; t.classList.add('show');
+      clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), Math.max(2800, text.length * 70));
+    }
+
+    // ---------- ارتباط با سرور (همان رمز ورود و رمز صاحب برنامه‌ی Amifit) ----------
+    const CODE_KEY = 'amy.code', OWNER_KEY = 'amy.owner';
+    function headers(extra) {
+      const h = Object.assign({}, extra || {});
+      const code = localStorage.getItem(CODE_KEY); if (code) h['x-amy-code'] = code;
+      const owner = localStorage.getItem(OWNER_KEY); if (owner) h['x-amy-owner'] = owner;
+      return h;
+    }
+    async function call(path, body, opts = {}) {
+      const go = () => fetch(path, body ? { method: 'POST', headers: headers({ 'content-type': 'application/json' }), body: JSON.stringify(body) } : { headers: headers(), cache: 'no-store' });
+      let r;
+      try { r = await go(); } catch { throw new Error('اتصال به اینترنت برقرار نشد.'); }
+      if (r.status === 401) {
+        const data = await r.clone().json().catch(() => ({}));
+        if (data.needCode) {
+          const code = prompt('رمز ورود Amifit را وارد کنید:');
+          if (code) { localStorage.setItem(CODE_KEY, code.trim()); r = await go(); }
+        }
+      }
+      if (!r.ok) {
+        const data = await r.json().catch(() => ({}));
+        throw new Error(data.error || `خطا (کد ${r.status})`);
+      }
+      return opts.raw ? r : r.json();
+    }
+
+    // ---------- تب‌ها ----------
+    function showTab(name) {
+      document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('act', b.dataset.tab === name));
+      document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('act', p.id === 'p-' + name));
+      history.replaceState(null, '', '#' + name);
+    }
+    document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
+    if (/^#(image|video|audio|design)$/.test(location.hash)) showTab(location.hash.slice(1));
+
+    // ---------- وضعیت استودیو ----------
+    let caps = { image: false, video: false, left: null, owner: false };
+    async function loadCaps() {
+      try { caps = await call('/api/studio'); } catch (e) { $('status').textContent = e.message; return; }
+      if (!caps.image) {
+        $('status').textContent = 'عکس و ویدئو هنوز فعال نیست (کلید AvalAI تنظیم نشده)';
+        ['imgGo', 'vidGo'].forEach((id) => { $(id).disabled = true; $(id).title = 'صاحب برنامه باید کلید AvalAI را در تنظیمات لیارا بگذارد.'; });
+      } else if (caps.left) {
+        $('status').textContent = `امروز: ${fa(caps.left.image)} عکس و ${fa(caps.left.video)} ویدئو باقی مانده`;
+      } else {
+        $('status').textContent = 'صاحب برنامه: بدون سقف روزانه';
+      }
+      updateCosts();
+    }
+
+    // ---------- هشدار هزینه (تقریبی؛ قیمت دقیق ریالی در پنل AvalAI) ----------
+    function updateCosts() {
+      const q = $('imgQuality').value;
+      const imgTxt = { low: 'اقتصادی: ارزان‌ترین حالت (هر عکس حدود ۱ سنت دلار یا کمتر).', medium: 'معمولی: هر عکس حدود ۱ تا ۴ سنت دلار.', high: 'عالی: هر عکس حدود ۴ تا ۲۰ سنت دلار؛ برای کار نهایی خوب است.' }[q];
+      $('imgCost').textContent = '💰 ' + imgTxt + ' قیمت دقیق به ریال را در پنل AvalAI ببینید.';
+      const s = Number($('vidSeconds').value);
+      $('vidCost').textContent = `💰 ساخت ویدئو گران است: هر ثانیه حدود ۱۰ سنت دلار، پس این ویدئوی ${fa(s)} ثانیه‌ای حدود ${fa((s * 0.1).toFixed(1))} دلار می‌شود (به ریال در AvalAI). اول با ۴ ثانیه امتحان کنید.` +
+        (caps.left ? ` سقف امروز: ${fa(caps.left.video)} ویدئو.` : '');
+    }
+    $('imgQuality').onchange = updateCosts; $('vidSeconds').onchange = updateCosts;
+
+    // ---------- ذخیره‌ی کارها در همین مرورگر (IndexedDB) ----------
+    let sdb = null;
+    function openDb(name, stores) {
+      return new Promise((res) => {
+        try {
+          const r = indexedDB.open(name, 1);
+          r.onupgradeneeded = () => stores(r.result);
+          r.onsuccess = () => res(r.result); r.onerror = () => res(null);
+        } catch { res(null); }
+      });
+    }
+    const studioDb = () => sdb ? Promise.resolve(sdb) : openDb('amifit-studio', (d) => d.createObjectStore('items', { keyPath: 'id' })).then((d) => (sdb = d));
+    async function saveItem(item) { const d = await studioDb(); if (d) try { d.transaction('items', 'readwrite').objectStore('items').put(item); } catch {} }
+    async function deleteItem(id) { const d = await studioDb(); if (d) try { d.transaction('items', 'readwrite').objectStore('items').delete(id); } catch {} }
+    async function allItems() {
+      const d = await studioDb(); if (!d) return [];
+      return new Promise((res) => { try { const q = d.transaction('items').objectStore('items').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); } catch { res([]); } });
+    }
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+    // فرستادن به ادیتور ویدئو: فایل در همان انباری گذاشته می‌شود که ادیتور موقع باز شدن می‌خواند
+    async function sendToEditor(blob, name) {
+      const type = blob.type.startsWith('video') ? 'video' : blob.type.startsWith('audio') ? 'audio' : 'image';
+      const d = await openDb('amy-editor', (db) => { db.createObjectStore('media', { keyPath: 'id' }); db.createObjectStore('kv'); });
+      if (!d) return toast('ذخیره در مرورگر ممکن نشد؛ فایل را دانلود کنید و در ادیتور وارد کنید.');
+      await new Promise((res) => {
+        try { const tx = d.transaction('media', 'readwrite'); tx.objectStore('media').put({ id: Math.random().toString(36).slice(2, 9), name, type, blob }); tx.oncomplete = res; tx.onerror = res; } catch { res(); }
+      });
+      d.close();
+      toast('به ادیتور ویدئو اضافه شد؛ در حال باز کردن…');
+      setTimeout(() => (location.href = '/video/'), 700);
+    }
+    function download(blob, name) {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+    const dataUrlToBlob = (u) => fetch(u).then((r) => r.blob());
+    function blobToDataUrl(blob) { return new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); }); }
+
+    // عکس انتخابی را کوچک و فشرده می‌کند تا ارسالش سریع و ارزان باشد
+    function shrinkImage(file, max = 1536) {
+      return new Promise((res, rej) => {
+        const img = new Image();
+        img.onload = () => {
+          const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+          const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(img.src);
+          res(c.toDataURL('image/png'));
+        };
+        img.onerror = () => rej(new Error('این عکس باز نشد.'));
+        img.src = URL.createObjectURL(file);
+      });
+    }
+
+    function card(item, gallery) {
+      const el = document.createElement('div'); el.className = 'card';
+      const url = URL.createObjectURL(item.blob);
+      const media = item.kind === 'image' ? Object.assign(document.createElement('img'), { src: url, alt: item.prompt || '' })
+        : item.kind === 'video' ? Object.assign(document.createElement('video'), { src: url, controls: true, playsInline: true, loop: true })
+        : Object.assign(document.createElement('audio'), { src: url, controls: true });
+      el.appendChild(media);
+      const meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = item.prompt || item.name || ''; meta.title = meta.textContent; el.appendChild(meta);
+      const acts = document.createElement('div'); acts.className = 'acts';
+      const ext = item.kind === 'image' ? 'png' : item.kind === 'video' ? 'mp4' : (item.blob.type.includes('mpeg') ? 'mp3' : item.blob.type.includes('webm') ? 'webm' : 'wav');
+      const btn = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; acts.appendChild(b); };
+      btn('💾', () => download(item.blob, `amifit-${item.id}.${ext}`));
+      btn('🎬 به ادیتور', () => sendToEditor(item.blob, `amifit-${item.id}.${ext}`));
+      if (item.kind === 'image') {
+        btn('🎨 ویرایش', () => { loadDesign(item.blob); showTab('design'); });
+        btn('🎞 ویدئو', async () => { setSource('vid', await blobToDataUrl(item.blob)); showTab('video'); });
+      }
+      if (item.kind === 'audio') btn('✂️ ویرایش', () => { loadAudio(item.blob); window.scrollTo({ top: $('audEditor').offsetTop - 80, behavior: 'smooth' }); });
+      btn('🗑', () => { deleteItem(item.id); el.remove(); URL.revokeObjectURL(url); });
+      el.appendChild(acts);
+      gallery.prepend(el);
+    }
+    async function addItem(item) {
+      item.id = item.id || uid(); item.created = Date.now();
+      await saveItem(item);
+      card(item, $({ image: 'imgGallery', video: 'vidGallery', audio: 'audGallery' }[item.kind]));
+    }
+    allItems().then((items) => items.sort((a, b) => a.created - b.created).forEach((it) => card(it, $({ image: 'imgGallery', video: 'vidGallery', audio: 'audGallery' }[it.kind]))));
+
+    // ---------- بهتر کردن متن با چت (ارزان) ----------
+    async function improve(textareaId, kind) {
+      const ta = $(textareaId); const text = ta.value.trim();
+      if (!text) return toast('اول چند کلمه بنویسید.');
+      const btn = $(kind === 'image' ? 'imgBetter' : 'vidBetter'); btn.disabled = true; btn.textContent = '⏳ …';
+      try {
+        const ask = kind === 'image'
+          ? 'Rewrite this idea as one detailed English prompt for an AI image generator (subject, style, lighting, composition, colors). If the user wants visible text in the image, keep that text exactly in its original language inside quotes. Reply with ONLY the prompt, no notes.'
+          : 'Rewrite this idea as one detailed English prompt for an AI video generator (subject, action, camera movement, lighting, mood, setting). Keep it to what fits in a few seconds. Reply with ONLY the prompt, no notes.';
+        const r = await call('/api/chat', { messages: [{ role: 'user', content: `${ask}\n\nIdea:\n${text}` }], lang: 'en' }, { raw: true });
+        let out = (await r.text()).replace(/\[\[[\s\S]*?\]\]/g, '').replace(/^["'`\s]+|["'`\s]+$/g, '').trim();
+        if (out) { ta.value = out; toast('متن کامل‌تر شد. اگر خواستید تغییرش بدهید.'); }
+      } catch (e) { toast(e.message); }
+      btn.disabled = false; btn.textContent = '🪄 بهتر کردن متن';
+    }
+    $('imgBetter').onclick = () => improve('imgPrompt', 'image');
+    $('vidBetter').onclick = () => improve('vidPrompt', 'video');
+
+    // ---------- عکس منبع (برای ویرایش با هوش مصنوعی یا شروع ویدئو) ----------
+    const sources = { img: null, vid: null };
+    function setSource(which, dataUrl) {
+      sources[which] = dataUrl;
+      const box = $(which + 'SrcPrev'); box.innerHTML = '';
+      if (which === 'img') $('imgGo').textContent = dataUrl ? '✨ ویرایش عکس' : '✨ ساخت عکس';
+      if (!dataUrl) return;
+      const img = new Image(); img.src = dataUrl; box.appendChild(img);
+      const x = document.createElement('button'); x.textContent = '✕ حذف'; x.onclick = () => setSource(which, null); box.appendChild(x);
+    }
+    $('imgPick').onclick = () => $('imgFile').click();
+    $('vidPick').onclick = () => $('vidFile').click();
+    $('imgFile').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) try { setSource('img', await shrinkImage(f)); } catch (err) { toast(err.message); } };
+    $('vidFile').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) try { setSource('vid', await shrinkImage(f, 1280)); } catch (err) { toast(err.message); } };
+
+    // ---------- سبک‌های آماده ----------
+    const STYLES = [['📷 واقعی', 'photorealistic, natural light, high detail'], ['🎨 نقاشی', 'oil painting style'], ['🧸 کارتونی', 'cute 3D cartoon style, soft colors'], ['🌸 انیمه', 'anime style'], ['✏️ طراحی مدادی', 'pencil sketch'], ['🕌 مینیاتور ایرانی', 'Persian miniature painting style'], ['🛍 تبلیغاتی', 'clean product advertising photo, studio lighting'], ['🌆 سینمایی', 'cinematic, dramatic lighting']];
+    STYLES.forEach(([label, add]) => {
+      const b = document.createElement('button'); b.textContent = label;
+      b.onclick = () => { const ta = $('imgPrompt'); if (!ta.value.includes(add)) ta.value = (ta.value.trim() + (ta.value.trim() ? '، ' : '') + add); b.classList.add('on'); };
+      $('imgStyles').appendChild(b);
+    });
+
+    // ---------- ساخت عکس ----------
+    $('imgGo').onclick = async () => {
+      const prompt = $('imgPrompt').value.trim();
+      if (!prompt) return toast('بنویسید چه عکسی می‌خواهید.');
+      const btn = $('imgGo'); btn.disabled = true;
+      $('imgJob').innerHTML = '<div class="job"><div>⏳ در حال ساخت… (معمولاً ۱۰ تا ۶۰ ثانیه)</div><div class="bar indet"><i></i></div></div>';
+      try {
+        const r = await call('/api/image', { prompt, aspect: $('imgAspect').value, quality: $('imgQuality').value, image: sources.img || undefined });
+        await addItem({ kind: 'image', prompt, blob: await dataUrlToBlob(r.image) });
+        $('imgJob').innerHTML = '';
+        toast('عکس آماده شد ✨');
+        loadCaps();
+      } catch (e) {
+        $('imgJob').innerHTML = `<div class="job err">${escapeHtml(e.message)}</div>`;
+      }
+      btn.disabled = !caps.image;
+    };
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+    // ---------- ساخت ویدئو (کار طولانی؛ شناسه‌اش نگه داشته می‌شود تا با بستن صفحه گم نشود) ----------
+    const JOBS_KEY = 'amifit.studio.jobs';
+    const loadJobs = () => { try { return JSON.parse(localStorage.getItem(JOBS_KEY)) || []; } catch { return []; } };
+    const saveJobs = (j) => localStorage.setItem(JOBS_KEY, JSON.stringify(j));
+    function renderJob(job) {
+      let el = document.getElementById('job-' + job.id);
+      if (!el) { el = document.createElement('div'); el.className = 'job'; el.id = 'job-' + job.id; $('vidJobs').prepend(el); }
+      const pct = job.progress != null ? job.progress : null;
+      el.innerHTML = `<div>🎬 ${escapeHtml(job.prompt.slice(0, 80))}</div>` +
+        (job.error ? `<div class="err">${escapeHtml(job.error)}</div><button data-x>بستن</button>`
+          : `<div class="mut">${pct != null ? 'پیشرفت: ' + fa(Math.round(pct)) + '٪' : 'در صف ساخت…'} — معمولاً ۱ تا ۵ دقیقه</div><div class="bar${pct ? '' : ' indet'}"><i style="width:${Math.max(5, pct || 0)}%"></i></div>`);
+      const x = el.querySelector('[data-x]'); if (x) x.onclick = () => { saveJobs(loadJobs().filter((j) => j.id !== job.id)); el.remove(); };
+    }
+    async function poll(job) {
+      try {
+        const s = await call('/api/video?id=' + encodeURIComponent(job.id));
+        if (s.status === 'done') {
+          const r = await call('/api/video?download=1&id=' + encodeURIComponent(job.id), null, { raw: true });
+          const blob = await r.blob();
+          await addItem({ kind: 'video', prompt: job.prompt, blob: new Blob([blob], { type: 'video/mp4' }) });
+          saveJobs(loadJobs().filter((j) => j.id !== job.id));
+          document.getElementById('job-' + job.id)?.remove();
+          toast('ویدئو آماده شد 🎉');
+          return;
+        }
+        if (s.status === 'failed') {
+          job.error = 'ساخت این ویدئو انجام نشد' + (s.error ? ': ' + s.error : '.') + ' معمولاً هزینه‌ی کار ناموفق کم نمی‌شود؛ در پنل AvalAI بررسی کنید.';
+          renderJob(job); saveJobs(loadJobs().map((j) => (j.id === job.id ? job : j)));
+          return;
+        }
+        job.progress = s.progress; renderJob(job);
+      } catch (e) {
+        job.fails = (job.fails || 0) + 1;
+        if (job.fails > 8) { job.error = e.message; renderJob(job); return; }
+      }
+      setTimeout(() => poll(job), 8000);
+    }
+    loadJobs().forEach((job) => { renderJob(job); if (!job.error) poll(job); });
+
+    $('vidGo').onclick = async () => {
+      const prompt = $('vidPrompt').value.trim();
+      if (!prompt) return toast('بنویسید چه ویدئویی می‌خواهید.');
+      const s = Number($('vidSeconds').value);
+      if (!confirm(`ساخت ویدئوی ${fa(s)} ثانیه‌ای حدود ${fa((s * 0.1).toFixed(1))} دلار (به ریال) از اعتبار AvalAI کم می‌کند. ادامه بدهیم؟`)) return;
+      const btn = $('vidGo'); btn.disabled = true;
+      try {
+        const r = await call('/api/video', { prompt, aspect: $('vidAspect').value, seconds: String(s), image: sources.vid || undefined });
+        const job = { id: r.id, prompt, progress: r.progress, started: Date.now() };
+        saveJobs([job, ...loadJobs()]); renderJob(job);
+        setTimeout(() => poll(job), 6000);
+        toast('ساخت ویدئو شروع شد. می‌توانید صفحه را ببندید و بعداً برگردید.');
+        loadCaps();
+      } catch (e) { toast(e.message); }
+      btn.disabled = !caps.video;
+    };
+
+    // ---------- گفتار ----------
+    const VOICES = [['oa:nova', 'نوا (زن، گرم)'], ['oa:shimmer', 'شیمر (زن، روشن)'], ['oa:coral', 'کورال (زن، صمیمی)'], ['oa:sage', 'سیج (زن، آرام)'], ['oa:alloy', 'آلوی (خنثی)'], ['oa:echo', 'اکو (مرد)'], ['oa:onyx', 'اونیکس (مرد، بم)'], ['oa:ash', 'اَش (مرد، جوان)'], ['oa:fable', 'فیبل (قصه‌گو)'],
+      ['Kore', 'Gemini: کوره (زن)'], ['Puck', 'Gemini: پاک (مرد، شاد)'], ['Charon', 'Gemini: کارون (مرد، رسمی)'], ['Aoede', 'Gemini: آئده (زن، نرم)']];
+    VOICES.forEach(([v, n]) => $('ttsVoice').add(new Option(n, v)));
+    fetch('/api/voices', { headers: headers() }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (!d) return;
+      if (!d.gemini) [...$('ttsVoice').options].filter((o) => !o.value.startsWith('oa:')).forEach((o) => o.remove());
+      (d.elevenlabs || []).forEach((v) => $('ttsVoice').add(new Option('ElevenLabs: ' + v.name, v.id)));
+    }).catch(() => {});
+    $('ttsGo').onclick = async () => {
+      const text = $('ttsText').value.trim();
+      if (!text) return toast('متنی بنویسید.');
+      const btn = $('ttsGo'); btn.disabled = true; btn.textContent = '⏳ در حال ساخت…';
+      try {
+        const r = await call('/api/tts', { text, voice: $('ttsVoice').value, style: $('ttsStyle').value }, { raw: true });
+        const blob = await r.blob();
+        await addItem({ kind: 'audio', prompt: text.slice(0, 80), blob });
+        loadAudio(blob);
+      } catch (e) { toast(e.message); }
+      btn.disabled = false; btn.textContent = '🔊 بساز';
+    };
+
+    // ---------- ضبط ----------
+    let rec = null, recTimer = null;
+    $('recBtn').onclick = async () => {
+      if (rec) { rec.stop(); return; }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const chunks = []; rec = new MediaRecorder(stream);
+        rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+        rec.onstop = async () => {
+          stream.getTracks().forEach((t) => t.stop()); clearInterval(recTimer); $('recTime').textContent = '';
+          $('recBtn').textContent = '⏺ شروع ضبط'; rec = null;
+          const blob = new Blob(chunks, { type: chunks[0]?.type || 'audio/webm' });
+          await addItem({ kind: 'audio', prompt: 'ضبط ' + new Date().toLocaleTimeString('fa-IR'), blob });
+          loadAudio(blob);
+        };
+        rec.start(); const t0 = Date.now();
+        $('recBtn').textContent = '⏹ پایان ضبط';
+        recTimer = setInterval(() => ($('recTime').textContent = '🔴 ' + fa(Math.floor((Date.now() - t0) / 1000)) + ' ثانیه'), 500);
+      } catch { toast('اجازه‌ی میکروفون داده نشد.'); }
+    };
+    $('audPick').onclick = () => $('audFile').click();
+    $('audFile').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) loadAudio(f); };
+
+    // ---------- ویرایشگر صدا (Web Audio، بدون هزینه) ----------
+    let aBuf = null, aCtx = null, aSrc = null;
+    const ctx = () => (aCtx ||= new (window.AudioContext || window.webkitAudioContext)());
+    async function loadAudio(blob) {
+      try {
+        aBuf = await ctx().decodeAudioData(await blob.arrayBuffer());
+      } catch { return toast('این فایل صوتی باز نشد.'); }
+      $('audEditor').hidden = false; $('audEmpty').hidden = true;
+      $('aStart').value = 0; $('aEnd').value = aBuf.duration.toFixed(1); $('aEnd').max = aBuf.duration.toFixed(1);
+      drawWave();
+    }
+    function drawWave() {
+      const c = $('wave'), g = c.getContext('2d'); c.width = c.clientWidth * devicePixelRatio || 900;
+      const d = aBuf.getChannelData(0), w = c.width, h = c.height, step = Math.ceil(d.length / w);
+      g.clearRect(0, 0, w, h);
+      const s = Number($('aStart').value) / aBuf.duration * w, e = Number($('aEnd').value) / aBuf.duration * w;
+      g.fillStyle = getComputedStyle(document.body).getPropertyValue('--accent-soft'); g.fillRect(s, 0, Math.max(1, e - s), h);
+      g.fillStyle = getComputedStyle(document.body).getPropertyValue('--accent');
+      for (let x = 0; x < w; x++) { let m = 0; for (let i = x * step; i < (x + 1) * step && i < d.length; i += 4) m = Math.max(m, Math.abs(d[i])); g.fillRect(x, h / 2 - m * h / 2, 1, Math.max(1, m * h)); }
+    }
+    ['aStart', 'aEnd'].forEach((id) => ($(id).oninput = () => aBuf && drawWave()));
+    async function renderAudio() {
+      const start = Math.max(0, Number($('aStart').value) || 0), end = Math.min(aBuf.duration, Number($('aEnd').value) || aBuf.duration);
+      if (end - start < 0.05) throw new Error('بازه‌ی انتخابی خیلی کوتاه است.');
+      const fx = $('aFx').value;
+      let speed = Number($('aSpeed').value);
+      if (fx === 'deep') speed *= 0.82; if (fx === 'chipmunk') speed *= 1.35;
+      const rate = aBuf.sampleRate, ch = aBuf.numberOfChannels;
+      const dur = (end - start) / speed + (fx === 'echo' ? 1.2 : 0);
+      const off = new OfflineAudioContext(ch, Math.ceil(dur * rate), rate);
+      let src = aBuf;
+      if (fx === 'reverse') {
+        src = off.createBuffer(ch, aBuf.length, rate);
+        for (let c = 0; c < ch; c++) src.getChannelData(c).set(Array.from(aBuf.getChannelData(c)).reverse());
+      }
+      const node = off.createBufferSource(); node.buffer = src; node.playbackRate.value = speed;
+      const gain = off.createGain(); const vol = Number($('aVol').value);
+      const fi = Number($('aFadeIn').value) || 0, fo = Number($('aFadeOut').value) || 0, len = (end - start) / speed;
+      gain.gain.setValueAtTime(fi ? 0 : vol, 0); if (fi) gain.gain.linearRampToValueAtTime(vol, Math.min(fi, len));
+      if (fo) { gain.gain.setValueAtTime(vol, Math.max(0, len - fo)); gain.gain.linearRampToValueAtTime(0, len); }
+      let last = gain; node.connect(gain);
+      if (fx === 'radio') { const hp = off.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 500; const lp = off.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; gain.connect(hp); hp.connect(lp); last = lp; }
+      last.connect(off.destination);
+      if (fx === 'echo') { const dl = off.createDelay(1); dl.delayTime.value = 0.28; const fb = off.createGain(); fb.gain.value = 0.38; last.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(off.destination); }
+      const from = fx === 'reverse' ? aBuf.duration - end : start;
+      node.start(0, from, end - start);
+      const out = await off.startRendering();
+      if ($('aNorm').checked) {
+        let peak = 0; for (let c = 0; c < out.numberOfChannels; c++) for (const v of out.getChannelData(c)) if (Math.abs(v) > peak) peak = Math.abs(v);
+        if (peak > 0.001) { const k = 0.95 / peak; for (let c = 0; c < out.numberOfChannels; c++) { const d = out.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= k; } }
+      }
+      return out;
+    }
+    function toWav(buf) {
+      const ch = buf.numberOfChannels, n = buf.length, rate = buf.sampleRate, bytes = 44 + n * ch * 2;
+      const v = new DataView(new ArrayBuffer(bytes)); let p = 0;
+      const s = (str) => { for (const c of str) v.setUint8(p++, c.charCodeAt(0)); };
+      s('RIFF'); v.setUint32(p, bytes - 8, true); p += 4; s('WAVEfmt '); v.setUint32(p, 16, true); p += 4; v.setUint16(p, 1, true); p += 2; v.setUint16(p, ch, true); p += 2;
+      v.setUint32(p, rate, true); p += 4; v.setUint32(p, rate * ch * 2, true); p += 4; v.setUint16(p, ch * 2, true); p += 2; v.setUint16(p, 16, true); p += 2; s('data'); v.setUint32(p, n * ch * 2, true); p += 4;
+      const chans = Array.from({ length: ch }, (_, c) => buf.getChannelData(c));
+      for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) { const x = Math.max(-1, Math.min(1, chans[c][i])); v.setInt16(p, x < 0 ? x * 0x8000 : x * 0x7fff, true); p += 2; }
+      return new Blob([v.buffer], { type: 'audio/wav' });
+    }
+    $('aPlay').onclick = async () => {
+      if (aSrc) { try { aSrc.stop(); } catch {} aSrc = null; $('aPlay').textContent = '▶ پخش نتیجه'; return; }
+      try {
+        const out = await renderAudio(); aSrc = ctx().createBufferSource(); aSrc.buffer = out; aSrc.connect(ctx().destination); aSrc.start();
+        $('aPlay').textContent = '⏹ توقف'; aSrc.onended = () => { aSrc = null; $('aPlay').textContent = '▶ پخش نتیجه'; };
+      } catch (e) { toast(e.message); }
+    };
+    $('aSave').onclick = async () => { try { download(toWav(await renderAudio()), `amifit-audio-${uid()}.wav`); } catch (e) { toast(e.message); } };
+    $('aToEditor').onclick = async () => { try { sendToEditor(toWav(await renderAudio()), `amifit-audio-${uid()}.wav`); } catch (e) { toast(e.message); } };
+
+    // ---------- ویرایش عکس و طراحی پوستر (Canvas، بدون هزینه) ----------
+    const D = { img: null, rot: 0, flip: false };
+    const PRESETS = { 'معمولی': [100, 100, 100, 0, 0, ''], 'سیاه‌سفید': [100, 115, 0, 0, 20, ''], 'گرم': [105, 105, 125, 0, 15, 'sepia(25%)'], 'سرد': [100, 105, 90, 0, 10, 'hue-rotate(-12deg)'], 'قدیمی': [105, 90, 70, 0, 45, 'sepia(55%)'], 'پرانرژی': [105, 125, 160, 0, 0, ''], 'رویایی': [112, 90, 110, 2, 25, ''] };
+    let presetExtra = '';
+    Object.entries(PRESETS).forEach(([name, v]) => {
+      const b = document.createElement('button'); b.textContent = name;
+      b.onclick = () => { [$('fB').value, $('fC').value, $('fS').value, $('fBl').value, $('fV').value, presetExtra] = v; document.querySelectorAll('#dPresets button').forEach((x) => x.classList.toggle('on', x === b)); drawDesign(); };
+      $('dPresets').appendChild(b);
+    });
+    const TEMPLATES = { 'بنفش و صورتی': ['#6d4aff', '#ff6fb5'], 'غروب': ['#ff7e5f', '#feb47b'], 'اقیانوس': ['#2193b0', '#6dd5ed'], 'جنگل': ['#134e5e', '#71b280'], 'شب': ['#0f2027', '#2c5364'], 'طلایی': ['#b8860b', '#f7d774'] };
+    Object.keys(TEMPLATES).forEach((n) => $('dTemplate').add(new Option(n, n)));
+    $('dTemplate').onchange = () => {
+      const t = TEMPLATES[$('dTemplate').value]; if (!t) return;
+      const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d');
+      const gr = g.createLinearGradient(0, 0, 1080, 1350); gr.addColorStop(0, t[0]); gr.addColorStop(1, t[1]); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1350);
+      const img = new Image(); img.onload = () => { D.img = img; D.rot = 0; D.flip = false; $('tPos').value = 'center'; $('tBand').checked = false; if (!$('tTitle').value) $('tTitle').value = 'تیتر شما اینجا'; drawDesign(); };
+      img.src = c.toDataURL(); $('dTemplate').value = '';
+    };
+    function loadDesign(blob) {
+      const img = new Image(); img.onload = () => { D.img = img; D.rot = 0; D.flip = false; drawDesign(); }; img.onerror = () => toast('این عکس باز نشد.');
+      img.src = URL.createObjectURL(blob);
+    }
+    $('dOpen').onclick = () => $('dFile').click();
+    $('dFile').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) loadDesign(f); };
+    $('dRot').onclick = () => { D.rot = (D.rot + 90) % 360; drawDesign(); };
+    $('dFlip').onclick = () => { D.flip = !D.flip; drawDesign(); };
+    $('dReset').onclick = () => { D.rot = 0; D.flip = false; presetExtra = ''; [$('fB').value, $('fC').value, $('fS').value, $('fBl').value, $('fV').value] = [100, 100, 100, 0, 0]; $('dCrop').value = 'orig'; drawDesign(); };
+    ['fB', 'fC', 'fS', 'fBl', 'fV', 'tTitle', 'tSub', 'tPos', 'tColor', 'tBox', 'tBand', 'tSize', 'tStick', 'dCrop'].forEach((id) => $(id).addEventListener('input', () => drawDesign()));
+    function wrapLines(g, text, maxW) {
+      const words = text.split(/\s+/); const lines = []; let line = '';
+      for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+      if (line) lines.push(line); return lines;
+    }
+    function drawDesign() {
+      const c = $('dCanvas'), g = c.getContext('2d');
+      if (!D.img) {
+        c.width = 1080; c.height = 1080; g.fillStyle = '#8882'; g.fillRect(0, 0, c.width, c.height);
+        g.fillStyle = '#888'; g.font = '48px Vazirmatn, Tahoma'; g.textAlign = 'center'; g.direction = 'rtl'; g.fillText('یک عکس باز کنید یا قالب انتخاب کنید', 540, 540); return;
+      }
+      const sideways = D.rot % 180 !== 0;
+      let iw = sideways ? D.img.naturalHeight : D.img.naturalWidth, ih = sideways ? D.img.naturalWidth : D.img.naturalHeight;
+      const k = Math.min(1, 2048 / Math.max(iw, ih)); iw = Math.round(iw * k); ih = Math.round(ih * k);
+      let cw = iw, ch = ih; const crop = $('dCrop').value;
+      if (crop !== 'orig') { const [a, b] = crop.split(':').map(Number); const r = a / b; if (iw / ih > r) cw = Math.round(ih * r); else ch = Math.round(iw / r); }
+      c.width = cw; c.height = ch;
+      g.save();
+      g.filter = `brightness(${$('fB').value}%) contrast(${$('fC').value}%) saturate(${$('fS').value}%) blur(${$('fBl').value}px) ${presetExtra}`;
+      g.translate(cw / 2, ch / 2); g.rotate(D.rot * Math.PI / 180); if (D.flip) g.scale(-1, 1);
+      const dw = sideways ? ih : iw, dh = sideways ? iw : ih;
+      g.drawImage(D.img, -dw / 2, -dh / 2, dw, dh);
+      g.restore();
+      const vig = Number($('fV').value) / 100;
+      if (vig) { const gr = g.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.3, cw / 2, ch / 2, Math.max(cw, ch) * 0.75); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, `rgba(0,0,0,${vig * 0.85})`); g.fillStyle = gr; g.fillRect(0, 0, cw, ch); }
+      // نوشته‌ها
+      const title = $('tTitle').value.trim(), sub = $('tSub').value.trim(), sticker = $('tStick').value.trim();
+      if (title || sub) {
+        const size = Math.round(Math.min(cw, ch) * Number($('tSize').value) / 100);
+        g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = `900 ${size}px Vazirmatn, Tahoma, sans-serif`; const tl = title ? wrapLines(g, title, cw * 0.88) : [];
+        g.font = `500 ${Math.round(size * 0.5)}px Vazirmatn, Tahoma, sans-serif`; const sl = sub ? wrapLines(g, sub, cw * 0.88) : [];
+        const lh = size * 1.25, slh = size * 0.7, blockH = tl.length * lh + sl.length * slh + size * 0.6;
+        const pos = $('tPos').value; const top = pos === 'top' ? ch * 0.04 : pos === 'center' ? (ch - blockH) / 2 : ch - blockH - ch * 0.04;
+        if ($('tBand').checked) { g.fillStyle = $('tBox').value + 'b3'; g.fillRect(0, top, cw, blockH); }
+        let y = top + size * 0.3 + lh / 2; g.fillStyle = $('tColor').value;
+        g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = $('tBand').checked ? 0 : size * 0.15;
+        g.font = `900 ${size}px Vazirmatn, Tahoma, sans-serif`; for (const l of tl) { g.fillText(l, cw / 2, y); y += lh; }
+        y += (slh - lh) / 2; g.font = `500 ${Math.round(size * 0.5)}px Vazirmatn, Tahoma, sans-serif`; for (const l of sl) { g.fillText(l, cw / 2, y); y += slh; }
+        g.shadowBlur = 0;
+      }
+      if (sticker) { const s = Math.round(Math.min(cw, ch) * 0.14); g.font = `${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sticker.slice(0, 8), cw - s * 0.8, s * 0.8); }
+    }
+    const designBlob = () => new Promise((res) => $('dCanvas').toBlob(res, 'image/png'));
+    const needImg = () => { if (!D.img) { toast('اول یک عکس باز کنید یا قالب انتخاب کنید.'); return true; } return false; };
+    $('dSave').onclick = async () => { if (needImg()) return; download(await designBlob(), `amifit-design-${uid()}.png`); };
+    $('dToEditor').onclick = async () => { if (needImg()) return; sendToEditor(await designBlob(), `amifit-design-${uid()}.png`); };
+    $('dToAi').onclick = async () => { if (needImg()) return; setSource('img', await shrinkImage(await designBlob())); showTab('image'); $('imgPrompt').focus(); toast('حالا بنویسید هوش مصنوعی چه تغییری بدهد.'); };
+    $('dToVideo').onclick = async () => { if (needImg()) return; setSource('vid', await shrinkImage(await designBlob(), 1280)); showTab('video'); $('vidPrompt').focus(); };
+    document.fonts?.ready.then(drawDesign); drawDesign();
+
+    // متن آماده از آدرس (مثلاً از چت: /studio?image=...)
+    const qs = new URLSearchParams(location.search);
+    if (qs.get('image')) { $('imgPrompt').value = qs.get('image').slice(0, 2000); showTab('image'); }
+    if (qs.get('video')) { $('vidPrompt').value = qs.get('video').slice(0, 2000); showTab('video'); }
+    if (qs.get('speak')) { $('ttsText').value = qs.get('speak').slice(0, 4000); showTab('audio'); }
+
+    loadCaps(); updateCosts();
+  </script>
+</body>
+</html>
