@@ -96,6 +96,8 @@
 | `AI_BASE_URL` | آدرس هر سرویس سازگار با OpenAI (برای مدل‌های دیگر) |
 | `AMY_ACCESS_CODE` | رمز ورود؛ اگر تنظیم شود فقط کسانی که رمز را دارند می‌توانند از Amifit استفاده کنند |
 | `AMY_OWNER_CODE` | رمز مخصوص صاحب برنامه برای دیدن اعتبار AvalAI (فقط وقتی `AI_PROVIDER=avalai`) |
+| `AMIFIT_VOICE_URL` | آدرس برنامه‌ی جداگانه‌ی Amifit Voice؛ دکمه‌ی 🎙️ بالای صفحه آن را باز می‌کند (خالی = «به‌زودی») |
+| `AMIFIT_CREATOR_URL` | آدرس برنامه‌ی جداگانه‌ی Amifit Creator (تبلیغات و گرافیک)؛ دکمه‌ی 🎨 بالای صفحه (خالی = «به‌زودی») |
 
 ارائه‌دهنده‌های آماده: `gemini`، `groq`، `openrouter`، `avalai`، `openai`. بعد از تغییر متغیرها در Vercel، از تب Deployments یک **Redeploy** بزنید.
 
