@@ -10,6 +10,7 @@ const APP_ORIGIN = new URL(APP_URL).origin;
 if (!app.requestSingleInstanceLock()) app.quit();
 
 let win;
+let proxyMode = 'system';
 
 function createWindow() {
   win = new BrowserWindow({
@@ -44,12 +45,21 @@ function createWindow() {
   });
 
   // بدون اینترنت (و بدون نسخه‌ی ذخیره‌شده): صفحه‌ی «دوباره تلاش کنید»
-  win.webContents.on('did-fail-load', (_e, code, _desc, url, isMain) => {
+  // اگر یک پروکسی/VPN خاموش‌شده در تنظیمات ویندوز مانده باشد، یک بار بدون پروکسی امتحان می‌کنیم
+  win.webContents.on('did-fail-load', (_e, code, desc, url, isMain) => {
     if (!isMain || code === -3) return; // -3 = لغو شده
-    win.loadFile(path.join(__dirname, 'offline.html'), { query: { url: url || APP_URL } });
+    if (proxyMode === 'system') {
+      proxyMode = 'direct';
+      session.defaultSession.setProxy({ mode: 'direct' }).catch(() => {}).then(() => win && win.loadURL(url || APP_URL).catch(() => {}));
+      return;
+    }
+    proxyMode = 'system';
+    session.defaultSession.setProxy({ mode: 'system' }).catch(() => {}).then(() => {
+      if (win) win.loadFile(path.join(__dirname, 'offline.html'), { query: { url: url || APP_URL, code: `${code} ${desc || ''}` } });
+    });
   });
 
-  win.loadURL(APP_URL);
+  win.loadURL(APP_URL).catch(() => {});
 }
 
 app.on('second-instance', () => {
