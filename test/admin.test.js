@@ -14,7 +14,7 @@ const { _resetStore } = await import('../lib/store.js');
 
 const env = { AMY_OWNER_CODE: 'boss', AI_PROVIDER: 'groq', AI_API_KEY: 'k' };
 const req = (headers = {}, body, ip = '1.1.1.1') => new Request('http://x/api/admin', {
-  method: body ? 'POST' : 'GET', headers: { 'x-forwarded-for': ip, ...headers }, body: body ? JSON.stringify(body) : undefined,
+  method: body ? 'POST' : 'GET', headers: { 'x-forwarded-for': ip, ...(body ? { 'content-type': 'application/json' } : {}), ...headers }, body: body ? JSON.stringify(body) : undefined,
 });
 const owner = { 'x-amy-owner': 'boss' };
 const chatReq = (ip = '9.9.9.9') => new Request('http://x/api/chat', {
@@ -39,6 +39,13 @@ test('strangers and wrong codes get 404; 5 wrong tries lock the IP', async () =>
   assert.equal((await handleAdmin(req(owner), env)).status, 429);
   assert.equal((await handleAdmin(req(owner, null, '2.2.2.2'), env)).status, 200);
   assert.equal((await handleAdmin(req(owner, null, '3.3.3.3'), { ...env, AMY_OWNER_CODE: '' })).status, 404);
+});
+
+test('POST needs JSON from the same site', async () => {
+  const body = { action: 'settings', settings: { defaultTone: 'funny' } };
+  assert.equal((await handleAdmin(req({ ...owner, 'content-type': 'text/plain' }, body), env)).status, 415);
+  assert.equal((await handleAdmin(req({ ...owner, origin: 'https://evil.example', host: 'amifitai.com' }, body), env)).status, 403);
+  assert.equal((await handleAdmin(req({ ...owner, origin: 'https://amifitai.com', host: 'amifitai.com' }, body), env)).status, 200);
 });
 
 test('owner sees users without password hashes', async () => {
