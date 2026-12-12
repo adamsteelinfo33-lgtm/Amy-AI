@@ -151,7 +151,7 @@ h3{margin:0 0 4px;font-size:15px}
 }
 #updBar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;display:flex;gap:8px;align-items:center;background:#1d2230;border:1px solid #ff4d42;border-radius:12px;padding:8px 12px;box-shadow:0 8px 30px #0008;font-size:13px}
 #updBar button{white-space:nowrap}
-.brand{white-space:nowrap;flex:none}.brand b{flex:none}@media(max-width:480px){.brand{font-size:14px}#amyLink{display:none!important}}
+.brand{white-space:nowrap;flex:none}.brand b{flex:none}@media(max-width:480px){.brand{font-size:14px}#amyLink,#studioLink{display:none!important}}
 @media(max-width:800px){#updBar{bottom:64px;width:calc(100% - 24px)}#updBar span{flex:1}}
 </style>
 </head>
@@ -161,6 +161,7 @@ h3{margin:0 0 4px;font-size:15px}
     <div class="brand"><b>A</b>Amifit Video</div>
     <button class="ver" id="verBtn" title="تازه‌های این نسخه"></button>
     <a class="ver" id="amyLink" href="/" hidden style="text-decoration:none;color:var(--mut)">گفتگو با Amifit AI</a>
+    <a class="ver" id="studioLink" href="/studio" hidden style="text-decoration:none;color:var(--mut)">🪄 ساخت عکس و ویدئو</a>
     <span class="sp"></span>
     <select id="aspect" aria-label="نسبت تصویر">
       <option value="16:9">۱۶:۹ افقی</option>
@@ -183,6 +184,7 @@ h3{margin:0 0 4px;font-size:15px}
     </div>
     <div class="pane act" id="p-media">
       <button class="imp" id="impBtn"><svg class="i"><use href="#i-plus"/></svg><b>وارد کردن فایل</b><span class="mut">ویدئو، عکس یا صدا. می‌توانید فایل را روی صفحه رها کنید.</span></button>
+      <a class="mut" id="studioHint" href="/studio" style="display:block;margin:6px 0">🪄 ساخت عکس، ویدئو و صدا با هوش مصنوعی در Amifit Studio؛ نتیجه با یک دکمه همین‌جا می‌آید.</a>
       <input type="file" id="file" multiple accept="video/*,audio/*,image/*" hidden>
       <div class="mlist" id="mlist"></div>
     </div>
@@ -745,7 +747,7 @@ function modal(h){$('#dlg').innerHTML=h;$('#modal').classList.add('on')}
 function closeModal(){$('#modal').classList.remove('on')}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!(rec&&rec.state==='recording'))closeModal();if(e.target.closest('[data-close]'))closeModal()});
 $('#verBtn').textContent='نسخه '+fa(APP_VER);
-if(!window.claude&&location.protocol.startsWith('http'))$('#amyLink').hidden=false;
+if(!window.claude&&location.protocol.startsWith('http')){$('#amyLink').hidden=false;$('#studioLink').hidden=false}
 $('#verBtn').onclick=()=>modal(`<h2>تازه‌های نسخه ${fa(APP_VER)}</h2><ul>${NEWS.map(n=>`<li>${n}</li>`).join('')}</ul><p class="mut">این اپ خودش را به‌روز می‌کند: هر نسخه تازه‌ای که منتشر شود، دفعه بعد که صفحه را باز کنید خودکار بارگذاری می‌شود و پروژه شما سر جایش می‌ماند.</p><div class="acts"><button data-close>باشه</button></div>`);
 
 /* ---------- save file ---------- */
