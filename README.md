@@ -92,6 +92,7 @@
 | `GEMINI_API_KEY` | کلید Gemini برای صداگذاری و زیرنویس ادیتور، وقتی ارائه‌دهنده‌ی چت چیز دیگری است |
 | `ELEVENLABS_API_KEY` | اختیاری: گوینده‌های ElevenLabs در ادیتور |
 | `TTS_MODEL` / `STT_MODEL` | اختیاری: مدل صداگذاری (پیش‌فرض `gemini-3.8-flash-tts`) و زیرنویس (پیش‌فرض `gemini-flash-latest`) |
+| `SPEECH_VOICE` / `SPEECH_MODEL` | اختیاری: وقتی مرورگر صدای فارسی ندارد (مثلاً ویندوز)، دکمه‌ی «بخوان» صدا را از AvalAI می‌گیرد. گوینده (پیش‌فرض `nova`؛ گزینه‌ها: alloy, coral, echo, onyx, shimmer, …) و مدل (پیش‌فرض `gpt-4o-mini-tts`، بعد `tts-1`) |
 | `AI_BASE_URL` | آدرس هر سرویس سازگار با OpenAI (برای مدل‌های دیگر) |
 | `AMY_ACCESS_CODE` | رمز ورود؛ اگر تنظیم شود فقط کسانی که رمز را دارند می‌توانند از Amifit استفاده کنند |
 | `AMY_OWNER_CODE` | رمز مخصوص صاحب برنامه برای دیدن اعتبار AvalAI (فقط وقتی `AI_PROVIDER=avalai`) |

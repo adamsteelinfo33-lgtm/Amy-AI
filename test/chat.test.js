@@ -66,6 +66,11 @@ test('selected language is passed to the model', () => {
   assert.doesNotMatch(getSystemPrompt({}, {}, 'xx'), /زبان انتخاب‌شده‌ی کاربر/);
 });
 
+test('Persian gets the natural conversational style guide, other languages do not', () => {
+  assert.match(getSystemPrompt({}, {}, 'fa'), /## فارسی حرف زدن/);
+  assert.doesNotMatch(getSystemPrompt({}, {}, 'de'), /## فارسی حرف زدن/);
+});
+
 test('any world language code gets a name', () => {
   assert.equal(languageName('sw'), 'Swahili (Kiswahili)');
   assert.match(languageName('ja'), /^Japanese/);

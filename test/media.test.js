@@ -80,3 +80,30 @@ test('media endpoints respect AMY_ACCESS_CODE', async () => {
   assert.equal((await handleVoices(new Request('http://x/api/voices'), locked)).status, 401);
   assert.equal((await handleTranscribe(post({ audio: 'AAAA' }), locked, never)).status, 401);
 });
+
+test('tts uses AvalAI /audio/speech when there is no Gemini key', async () => {
+  let sent;
+  const fetchImpl = async (url, init) => {
+    sent = { url, auth: init.headers.authorization, body: JSON.parse(init.body) };
+    return new Response(Buffer.from('ID3'), { status: 200 });
+  };
+  const res = await handleTTS(post({ text: 'سلام رفیق' }), { AI_PROVIDER: 'avalai', AI_API_KEY: 'av' }, fetchImpl);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('content-type'), 'audio/mpeg');
+  assert.equal(sent.url, 'https://api.avalai.ir/v1/audio/speech');
+  assert.equal(sent.auth, 'Bearer av');
+  assert.equal(sent.body.input, 'سلام رفیق');
+  assert.equal(sent.body.voice, 'nova');
+});
+
+test('AvalAI tts falls back to tts-1 when the first model is missing', async () => {
+  const models = [];
+  const fetchImpl = async (url, init) => {
+    const m = JSON.parse(init.body).model;
+    models.push(m);
+    return m === 'tts-1' ? new Response('x', { status: 200 }) : new Response('nf', { status: 404 });
+  };
+  const res = await handleTTS(post({ text: 'hi' }), { AI_PROVIDER: 'avalai', AI_API_KEY: 'av' }, fetchImpl);
+  assert.equal(res.status, 200);
+  assert.deepEqual(models, ['gpt-4o-mini-tts', 'tts-1']);
+});
