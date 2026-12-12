@@ -277,7 +277,6 @@
       $('chartLabels').replaceChildren(...usage.series.map((d) => el('span', {}, d.day.slice(5))));
 
       const warns = [];
-      if (!env.dataDir) warns.push('⚠️ متغیر AMIFIT_DATA_DIR تنظیم نشده. اگر روی لیارا دیسک وصل نکرده باشید، تنظیمات و آمار با هر استقرار دوباره پاک می‌شوند.');
       if (data.settings.maintenance.active) warns.push('🛠 حالت تعمیر روشن است؛ کاربران فعلاً نمی‌توانند چت کنند.');
       if (!env.accessCode && !data.accounts) warns.push('ℹ️ برنامه بدون رمز ورود و بدون حساب کاربری باز است؛ هر کسی لینک را داشته باشد می‌تواند از اعتبار شما استفاده کند. سقف روزانه را تنظیم کنید.');
       $('warnings').replaceChildren(...warns.map((w) => el('div', { class: 'card warn' }, w)));
@@ -286,7 +285,7 @@
         el('div', {}, 'سرویس هوش مصنوعی: ', el('b', { class: 'ltr' }, env.provider), env.model ? ' — مدل ' : '', env.model ? el('b', { class: 'ltr' }, env.model) : ''),
         el('div', {}, 'رمز ورود دوستان (AMY_ACCESS_CODE): ', env.accessCode ? 'فعال ✓' : 'خاموش'),
         el('div', {}, 'حساب‌های کاربری: ', data.accounts ? 'فعال ✓' : 'هنوز نصب نشده'),
-        el('div', {}, 'محل ذخیرهٔ داده (AMIFIT_DATA_DIR): ', env.dataDir ? 'تنظیم شده ✓' : 'تنظیم نشده'),
+        el('div', {}, 'داده‌ها (تنظیمات، آمار، کاربران) در دیسک «data» لیارا ذخیره می‌شوند؛ اگر دیسک نسازید با هر استقرار پاک می‌شوند.'),
       );
     }
 
