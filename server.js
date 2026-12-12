@@ -36,6 +36,8 @@ const STATIC = {
   '/video/manifest.webmanifest': ['video/manifest.webmanifest', 'application/manifest+json'],
   '/video/sw.js': ['video/sw.js', 'text/javascript'],
   '/video/icon.svg': ['video/icon.svg', 'image/svg+xml'],
+  '/download': ['download.html', 'text/html'],
+  '/apps/version.json': ['app-version.json', 'application/json'],
 };
 
 createServer(async (req, res) => {

@@ -1,0 +1,46 @@
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'com.android.application'
+}
+
+// نسخه اپ از app-version.json خوانده می‌شود تا فقط یک جا عوض شود
+def appVersion = new JsonSlurper().parse(rootProject.file('../../../app-version.json'))
+
+android {
+    namespace 'com.amifitai.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.amifitai.app'
+        minSdk 24
+        targetSdk 35
+        versionCode appVersion.build as int
+        versionName appVersion.version as String
+    }
+
+    // اگر کلید امضا در GitHub Secrets باشد، نسخه release با آن امضا می‌شود
+    def ks = System.getenv('ANDROID_KEYSTORE_FILE')
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ks ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
