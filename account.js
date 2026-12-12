@@ -63,6 +63,12 @@
       window.amifitUser = user || null;
       btn.textContent = label(user);
       btn.title = user ? user.email : '';
+      // صاحب برنامه که قبلاً /?owner=رمز را باز کرده، با همین حساب مدیر می‌شود
+      const ownerCode = localStorage.getItem('amy.owner');
+      if (user && user.role !== 'admin' && ownerCode) {
+        const r = await fetch('/api/auth/claim-owner', { method: 'POST', headers: { 'content-type': 'application/json', 'x-amy-owner': ownerCode }, body: '{}' });
+        if (r.ok) window.amifitUser = (await r.json()).user;
+      }
       if (user) {
         await pullMemory();
         setInterval(pushMemory, 15000);

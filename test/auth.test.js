@@ -97,17 +97,42 @@ test('blocked users are refused everywhere and cannot log in', async () => {
   assert.equal(checkAccess(chatReq(withCookie(token)), env), null);
 });
 
-test('OWNER_EMAILS makes an admin who counts as owner', async () => {
+test('OWNER_EMAILS alone does not make a password account admin; owner code claim does', async () => {
   const res = await handleAuth(post('signup', { email: 'boss@amifit.ir', password: 'bosspass1' }), env);
   const t = sid(res);
-  assert.equal((await res.json()).user.role, 'admin');
+  assert.equal((await res.json()).user.role, 'user'); // ایمیل تأییدنشده
+  const owned = { ...env, AMY_OWNER_CODE: 'boss-code' };
+  assert.equal((await handleAuth(post('claim-owner', {}, { ...withCookie(t), 'x-amy-owner': 'nope' }), owned)).status, 403);
+  const ok = await handleAuth(post('claim-owner', {}, { ...withCookie(t), 'x-amy-owner': 'boss-code' }), owned);
+  assert.equal((await ok.json()).user.role, 'admin');
   assert.equal(isOwner(new Request('http://x/api/credit', { headers: withCookie(t) }), env), true);
   assert.equal(isOwner(new Request('http://x/api/credit', { headers: withCookie(token) }), env), false);
 });
 
+test('CSRF: cross-site or non-JSON writes are refused', async () => {
+  const form = new Request(base + 'login', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: '{"email":"a@b.co","password":"x"}' });
+  assert.equal((await handleAuth(form, env)).status, 403);
+  const evil = post('login', { email: 'a@b.co', password: 'x' }, { origin: 'https://evil.example' });
+  assert.equal((await handleAuth(evil, env)).status, 403);
+  const mine = post('login', { email: 'nobody@b.co', password: 'xxxxxxxx' }, { origin: 'https://amifitai.com' });
+  assert.equal((await handleAuth(mine, env)).status, 401);
+});
+
+test('signups can be closed from the admin settings file', async () => {
+  const { updateJSON } = await import('../lib/store.js');
+  await updateJSON('settings', {}, (d) => ({ ...d, signupsOpen: false }));
+  assert.equal((await handleAuth(post('signup', { email: 'late@x.io', password: 'latelate1' }), env)).status, 403);
+  assert.equal((await (await handleAuth(get('config'), env)).json()).signup, false);
+  await updateJSON('settings', {}, (d) => ({ ...d, signupsOpen: true }));
+});
+
+test('bad cookies do not crash', async () => {
+  assert.equal((await handleAuth(get('me', { cookie: 'amifit_sid=%E0%A4%A' }), env)).status, 200);
+});
+
 test('memory sync data per user', async () => {
   assert.equal((await handleAuth(get('data'), env)).status, 401);
-  const put = new Request(base + 'data', { method: 'PUT', headers: withCookie(token), body: JSON.stringify({ data: { memory: { facts: ['اسمم مینا است'], rules: [] } } }) });
+  const put = new Request(base + 'data', { method: 'PUT', headers: { ...withCookie(token), 'content-type': 'application/json' }, body: JSON.stringify({ data: { memory: { facts: ['اسمم مینا است'], rules: [] } } }) });
   assert.equal((await handleAuth(put, env)).status, 200);
   const got = await (await handleAuth(get('data', withCookie(token)), env)).json();
   assert.deepEqual(got.data.memory.facts, ['اسمم مینا است']);
@@ -136,6 +161,8 @@ test('google login: redirect, state check, account creation and linking', async 
   const good = { iss: 'https://accounts.google.com', aud: genv.GOOGLE_CLIENT_ID, sub: 'g-1', email: 'Sara@gmail.com', email_verified: true, name: 'سارا', exp: Date.now() / 1000 + 600 };
 
   assert.match((await cb({ ...good, aud: 'someone-else' })).headers.get('location'), /error=google_bad/);
+  const { email_verified, ...unverified } = good;
+  assert.match((await cb(unverified)).headers.get('location'), /error=google_bad/);
   const ok = await cb(good);
   assert.equal(ok.headers.get('location'), '/');
   const t = /amifit_sid=([^;]+)/.exec(ok.headers.getSetCookie().join('\n'))[1];
@@ -145,10 +172,17 @@ test('google login: redirect, state check, account creation and linking', async 
   // ایمیل+رمز برای حساب گوگلی: راهنمایی به ورود با گوگل
   assert.equal((await (await handleAuth(post('login', { email: 'sara@gmail.com', password: 'whatever1' }), genv)).json()).error, 'use_google');
   // حساب ایمیلی موجود با همان ایمیل به گوگل وصل می‌شود (حساب تکراری ساخته نمی‌شود)
+  // و چون ایمیل آن تأیید نشده بود، رمز قبلی و نشست‌های قبلی باطل می‌شوند
   const n = listUsers().length;
   await cb({ ...good, sub: 'g-2', email: 'mina@example.com' });
   assert.equal(listUsers().length, n);
-  assert.equal(listUsers().find((u) => u.email === 'mina@example.com').googleId, 'g-2');
+  const mina = listUsers().find((u) => u.email === 'mina@example.com');
+  assert.equal(mina.googleId, 'g-2');
+  assert.equal(mina.passwordHash, null);
+  assert.equal(getUser(new Request('http://x', { headers: withCookie(token) }), genv), null);
+  // OWNER_EMAILS با حساب گوگلی (ایمیل تأییدشده) مدیر می‌شود
+  await cb({ ...good, sub: 'g-boss', email: 'boss@amifit.ir' });
+  assert.equal(publicUser(listUsers().find((u) => u.email === 'boss@amifit.ir'), genv).role, 'admin');
   // گوگل در دسترس نیست
   const down = await handleAuth(get(`google/callback?code=abc&state=${state}`, { cookie: `amifit_gstate=${state}` }), genv, async () => { throw new Error('blocked'); });
   assert.match(down.headers.get('location'), /error=google_net/);
