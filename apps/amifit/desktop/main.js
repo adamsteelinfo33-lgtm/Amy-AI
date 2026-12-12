@@ -59,20 +59,42 @@ function createWindow() {
 
   // لینک‌های بیرونی در مرورگر اصلی باز شوند، نه داخل اپ
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (isOurSite(url)) win.loadURL(url);
+    if (isOurSite(url)) win.loadURL(url).catch(() => {});
     else if (/^https?:|^mailto:/.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
   win.webContents.on('will-navigate', (e, url) => {
+    if (url.includes('amifit-open-in-browser')) { e.preventDefault(); return shell.openExternal(APP_URL); }
     if (!isOurSite(url) && !url.startsWith('file:')) { e.preventDefault(); shell.openExternal(url); }
   });
   win.webContents.on('did-fail-load', (e, code, desc, url, isMainFrame) => {
-    if (isMainFrame && code !== -3) win.loadFile(path.join(__dirname, 'offline.html'));
+    if (!isMainFrame || code === -3) return; // -3 = لغو شده، خطا نیست
+    console.error(`load failed ${code} ${desc} ${url}`);
+    // بعضی وقت‌ها یک پروکسی/VPN خاموش‌شده هنوز در تنظیمات ویندوز مانده و Electron را از اینترنت جدا می‌کند.
+    // یک بار بدون پروکسی امتحان می‌کنیم؛ اگر باز نشد، دوباره به تنظیمات سیستم برمی‌گردیم.
+    if (proxyMode === 'system') {
+      setProxy('direct').then(() => win && win.loadURL(APP_URL).catch(() => {}));
+    } else {
+      setProxy('system').then(() => showOffline(code, desc));
+    }
   });
   win.on('closed', () => { win = null; });
 
-  win.loadURL(APP_URL);
+  win.loadURL(APP_URL).catch(() => {});
 }
+
+let proxyMode = 'system';
+
+function setProxy(mode) {
+  proxyMode = mode;
+  return session.defaultSession.setProxy({ mode }).catch(() => {});
+}
+
+function showOffline(code, desc) {
+  if (!win) return;
+  win.loadFile(path.join(__dirname, 'offline.html'), { query: { code: String(code), desc: String(desc || '') } });
+}
+
 
 const newer = (a, b) => {
   const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number);

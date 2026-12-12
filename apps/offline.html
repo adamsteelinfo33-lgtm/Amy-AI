@@ -22,7 +22,9 @@
   <button id="retry">دوباره امتحان کن</button>
 </div>
 <script>
-  var target = new URLSearchParams(location.search).get('url') || window.AMIFIT_URL || '';
+  var q = new URLSearchParams(location.search);
+  var target = q.get('url') || window.AMIFIT_URL || '';
+  if (q.get('code')) { var c = document.createElement('div'); c.style.cssText = 'font-size:12px;color:#8d95a5;margin-top:16px;direction:ltr'; c.textContent = 'Error ' + q.get('code'); document.querySelector('.box').appendChild(c); }
   function go(){ if (target) location.href = target; else location.reload(); }
   document.getElementById('retry').onclick = go;
   window.addEventListener('online', go);

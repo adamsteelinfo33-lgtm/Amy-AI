@@ -1,8 +1,8 @@
 {
-  "version": "1.0.0",
-  "build": 1,
+  "version": "1.0.1",
+  "build": 2,
   "url": "https://amifitai.com/",
   "download": "https://amifitai.com/download",
-  "notes": "نسخه اول اپ‌های Amifit",
-  "files": "https://github.com/adamsteelinfo33-lgtm/Amy-AI/releases/download/amifit-v1.0.0/"
+  "notes": "رفع مشکل «اتصال به اینترنت برقرار نیست» در بعضی سیستم‌ها",
+  "files": "https://github.com/adamsteelinfo33-lgtm/Amy-AI/releases/download/amifit-v1.0.1/"
 }

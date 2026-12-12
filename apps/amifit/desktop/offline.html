@@ -2,13 +2,33 @@
 <html lang="fa" dir="rtl">
 <head><meta charset="utf-8"><title>Amifit</title>
 <style>
-  body { font-family: system-ui, Tahoma, sans-serif; background: #f6f5fb; color: #222; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; text-align: center; }
-  button { background: #6d4aff; color: #fff; border: 0; border-radius: 12px; padding: 12px 28px; font-size: 16px; cursor: pointer; }
+  body { font-family: system-ui, Tahoma, sans-serif; background: #f6f5fb; color: #222; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; text-align: center; padding: 16px; box-sizing: border-box; }
+  .box { max-width: 440px; }
+  p { line-height: 1.9; color: #555; }
+  a.btn { background: #6d4aff; color: #fff; border-radius: 12px; padding: 12px 24px; font-size: 16px; text-decoration: none; display: inline-block; margin: 4px; }
+  a.btn.alt { background: #ece7ff; color: #6d4aff; }
+  .code { font-size: 12px; color: #888; margin-top: 18px; direction: ltr; }
 </style></head>
-<body><div>
+<body><div class="box">
   <div style="font-size:48px">📡</div>
-  <h2>اتصال به اینترنت برقرار نیست</h2>
-  <p>اینترنت را بررسی کنید و دوباره امتحان کنید.</p>
-  <button onclick="location.href='https://amifitai.com/'">تلاش دوباره</button>
-</div></body>
+  <h2>به Amifit وصل نشد</h2>
+  <p>اینترنت را بررسی کنید. اگر VPN یا فیلترشکن دارید، یک بار خاموش یا روشنش کنید. اگر آنتی‌ویروس یا فایروال دارید، به Amifit اجازه اینترنت بدهید.</p>
+  <a class="btn" href="https://amifitai.com/">تلاش دوباره</a>
+  <a class="btn alt" href="https://amifitai.com/?amifit-open-in-browser">باز کردن در مرورگر</a>
+  <p id="auto" style="font-size:13px"></p>
+  <div class="code" id="code"></div>
+</div>
+<script>
+  var q = new URLSearchParams(location.search);
+  if (q.get('code')) document.getElementById('code').textContent = 'Error ' + q.get('code') + ' ' + (q.get('desc') || '');
+  var left = 20, el = document.getElementById('auto');
+  function retry() { location.href = 'https://amifitai.com/'; }
+  setInterval(function () {
+    left--;
+    el.textContent = left > 0 ? left + ' ثانیه دیگر دوباره امتحان می‌کنیم…' : '';
+    if (left === 0) retry();
+  }, 1000);
+  addEventListener('online', retry);
+</script>
+</body>
 </html>
