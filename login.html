@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ورود به Amifit AI</title>
+  <meta name="theme-color" content="#6d4aff" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f5fb; --panel: #ffffff; --text: #1d1b26; --muted: #6b6880;
+      --accent: #6d4aff; --accent-soft: #ece7ff; --border: #e4e1ee; --danger: #d6455d; --ok: #1f9d6b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #14131a; --panel: #1e1c27; --text: #ecebf3; --muted: #9b98ad; --accent: #9b82ff; --accent-soft: #2a2540; --border: #2e2b3a; }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body { font-family: 'Vazirmatn', Tahoma, sans-serif; background: var(--bg); color: var(--text); display: grid; place-items: center; min-height: 100vh; padding: 20px; line-height: 1.8; }
+    .box { background: var(--panel); border: 1px solid var(--border); border-radius: 20px; padding: 26px 22px; width: min(400px, 100%); display: flex; flex-direction: column; gap: 12px; }
+    .logo { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto; background: linear-gradient(135deg, #6d4aff, #ff6fb5); color: #fff; font-weight: 700; font-size: 24px; }
+    h1 { margin: 0; font-size: 20px; text-align: center; }
+    p.sub { margin: 0; text-align: center; color: var(--muted); font-size: 14px; }
+    .tabs { display: flex; background: var(--bg); border-radius: 12px; padding: 4px; gap: 4px; }
+    .tabs button { flex: 1; border: none; background: transparent; color: var(--muted); padding: 8px; border-radius: 9px; font: inherit; cursor: pointer; }
+    .tabs button.on { background: var(--panel); color: var(--accent); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    label { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+    input { font: inherit; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+    input[type=email], input[type=password] { direction: ltr; text-align: left; }
+    button.main { font: inherit; padding: 11px; border: none; border-radius: 12px; background: var(--accent); color: #fff; cursor: pointer; font-weight: 700; }
+    button.main:disabled { opacity: .6; cursor: wait; }
+    .google { display: flex; align-items: center; justify-content: center; gap: 10px; font: inherit; padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); color: var(--text); text-decoration: none; }
+    .google svg { width: 20px; height: 20px; }
+    .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
+    .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .err { color: var(--danger); font-size: 14px; text-align: center; }
+    .ok { color: var(--ok); font-size: 14px; text-align: center; }
+    .muted { color: var(--muted); font-size: 13px; text-align: center; }
+    a { color: var(--accent); }
+    .me { text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+    .me img { width: 64px; height: 64px; border-radius: 50%; }
+    .ghost { font: inherit; padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <div class="logo">A</div>
+    <h1 id="title">ورود به Amifit AI</h1>
+
+    <!-- کاربر واردشده -->
+    <section id="meView" class="me" hidden>
+      <img id="mePic" alt="" hidden referrerpolicy="no-referrer" />
+      <div><b id="meName"></b></div>
+      <div class="muted" id="meEmail" dir="ltr"></div>
+      <div class="ok" id="meAdmin" hidden>👑 مدیر برنامه</div>
+      <a class="main" href="/" style="text-decoration:none;display:block;width:100%;padding:11px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700">رفتن به گفتگو</a>
+      <details style="width:100%">
+        <summary class="muted" style="cursor:pointer">تغییر رمز</summary>
+        <form id="passForm" style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+          <input id="curPass" type="password" placeholder="رمز فعلی (اگر داشتید)" autocomplete="current-password" />
+          <input id="newPass" type="password" placeholder="رمز جدید (حداقل ۸ حرف)" autocomplete="new-password" minlength="8" required />
+          <button class="main" type="submit">ذخیره رمز جدید</button>
+          <div class="ok" id="passOk" hidden>رمز عوض شد ✅</div>
+          <div class="err" id="passErr" hidden></div>
+        </form>
+      </details>
+      <button class="ghost" id="logoutBtn" style="width:100%">خروج از حساب</button>
+    </section>
+
+    <!-- ورود / ثبت‌نام -->
+    <section id="authView" style="display:flex;flex-direction:column;gap:12px" hidden>
+      <p class="sub">با حساب خود وارد شوید تا حافظه‌ی Amifit روی همه‌ی دستگاه‌هایتان همراهتان باشد.</p>
+      <a class="google" id="googleBtn" href="/api/auth/google" hidden>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        <span>ورود با گوگل</span>
+      </a>
+      <div class="or" id="orLine" hidden>یا با ایمیل</div>
+      <div class="tabs" role="tablist">
+        <button type="button" id="tabLogin" class="on">ورود</button>
+        <button type="button" id="tabSignup">ثبت‌نام</button>
+      </div>
+      <form id="authForm" style="display:flex;flex-direction:column;gap:10px">
+        <label id="nameRow" hidden>نام شما
+          <input id="name" type="text" maxlength="60" autocomplete="name" />
+        </label>
+        <label>ایمیل
+          <input id="email" type="email" required autocomplete="email" />
+        </label>
+        <label>رمز عبور
+          <input id="password" type="password" required minlength="8" autocomplete="current-password" />
+        </label>
+        <button class="main" id="submitBtn" type="submit">ورود</button>
+        <div class="err" id="err" hidden></div>
+      </form>
+      <a class="muted" href="/">بدون ورود ادامه بده</a>
+      <p class="muted" style="margin:0">رمزتان را فراموش کرده‌اید؟ به مدیر برنامه پیام دهید.</p>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const ERRORS = {
+      bad_email: 'ایمیل درست نیست.',
+      password_short: 'رمز باید حداقل ۸ حرف باشد.',
+      password_long: 'رمز خیلی طولانی است.',
+      email_taken: 'با این ایمیل قبلاً ثبت‌نام شده. از «ورود» استفاده کنید.',
+      wrong_login: 'ایمیل یا رمز اشتباه است.',
+      use_google: 'این حساب با گوگل ساخته شده؛ با دکمه‌ی «ورود با گوگل» وارد شوید.',
+      too_many: 'تلاش‌های زیادی شد. ۱۵ دقیقه‌ی دیگر دوباره امتحان کنید.',
+      blocked: 'حساب شما توسط مدیر برنامه مسدود شده است.',
+      signup_closed: 'ثبت‌نام فعلاً بسته است.',
+      google_off: 'ورود با گوگل هنوز فعال نشده است.',
+      google_state: 'ورود با گوگل نیمه‌کاره ماند. دوباره امتحان کنید.',
+      google_net: 'ارتباط با گوگل برقرار نشد. با ایمیل وارد شوید یا بعداً دوباره امتحان کنید.',
+      google_bad: 'گوگل حساب را تأیید نکرد.',
+      need_login: 'اول وارد شوید.',
+      server: 'خطای سرور. کمی بعد دوباره امتحان کنید.',
+    };
+    const say = (el, code) => { el.textContent = ERRORS[code] || code || ERRORS.server; el.hidden = false; };
+
+    let mode = 'login';
+    function setMode(m) {
+      mode = m;
+      $('tabLogin').classList.toggle('on', m === 'login');
+      $('tabSignup').classList.toggle('on', m === 'signup');
+      $('nameRow').hidden = m !== 'signup';
+      $('submitBtn').textContent = m === 'login' ? 'ورود' : 'ساخت حساب';
+      $('password').autocomplete = m === 'login' ? 'current-password' : 'new-password';
+      $('title').textContent = m === 'login' ? 'ورود به Amifit AI' : 'ساخت حساب Amifit AI';
+      $('err').hidden = true;
+    }
+    $('tabLogin').onclick = () => setMode('login');
+    $('tabSignup').onclick = () => setMode('signup');
+
+    async function post(path, body) {
+      const res = await fetch('/api/auth/' + path, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}), credentials: 'same-origin',
+      });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, data };
+    }
+
+    $('authForm').onsubmit = async (e) => {
+      e.preventDefault();
+      $('err').hidden = true; $('submitBtn').disabled = true;
+      try {
+        const { ok, data } = await post(mode, { email: $('email').value, password: $('password').value, name: $('name').value });
+        if (!ok) return say($('err'), data.error);
+        location.href = '/';
+      } catch { say($('err'), 'server'); } finally { $('submitBtn').disabled = false; }
+    };
+
+    $('logoutBtn').onclick = async () => { await post('logout'); location.reload(); };
+
+    $('passForm').onsubmit = async (e) => {
+      e.preventDefault();
+      $('passOk').hidden = true; $('passErr').hidden = true;
+      const { ok, data } = await post('password', { current: $('curPass').value, password: $('newPass').value });
+      if (!ok) return say($('passErr'), data.error);
+      $('passOk').hidden = false; $('curPass').value = ''; $('newPass').value = '';
+    };
+
+    (async () => {
+      const err = new URLSearchParams(location.search).get('error');
+      let me = { user: null, config: { google: false, signup: true } };
+      try { me = await (await fetch('/api/auth/me', { cache: 'no-store' })).json(); } catch {}
+      if (me.user && !me.user.blocked) {
+        $('title').textContent = 'حساب من';
+        $('meView').hidden = false;
+        $('meName').textContent = me.user.name;
+        $('meEmail').textContent = me.user.email;
+        $('meAdmin').hidden = me.user.role !== 'admin';
+        if (me.user.picture) { $('mePic').src = me.user.picture; $('mePic').hidden = false; }
+        if (!me.user.providers.includes('password')) $('curPass').hidden = true;
+        return;
+      }
+      $('authView').hidden = false;
+      $('googleBtn').hidden = !me.config?.google;
+      $('orLine').hidden = !me.config?.google;
+      if (me.config && !me.config.signup) $('tabSignup').hidden = true;
+      if (new URLSearchParams(location.search).get('mode') === 'signup' && me.config?.signup !== false) setMode('signup');
+      if (me.user?.blocked) say($('err'), 'blocked');
+      if (err) say($('err'), err);
+    })();
+  </script>
+</body>
+</html>

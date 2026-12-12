@@ -427,6 +427,11 @@
     }
     let memory = load(KEYS.memory, { facts: [], rules: [] });
     memory.facts ||= []; memory.rules ||= [];
+    // برای account.js (همگام‌سازی حافظه با حساب کاربری)
+    window.amifitMemory = {
+      get: () => memory,
+      set: (m) => { memory = m; save(KEYS.memory, memory); if (typeof renderMemory === 'function') renderMemory(); },
+    };
     let voiceOn = load(KEYS.voice, false);
     let busy = false;
 
@@ -573,6 +578,8 @@
           // رمز ورود لازم است: پیام را کنار می‌گذاریم، رمز را می‌پرسیم و دوباره می‌فرستیم
           bubble.remove(); chat.pop(); $('messages').lastElementChild?.remove();
           busy = false; $('send').disabled = false;
+          const why = await res.clone().json().catch(() => ({}));
+          if (why.needLogin && !localStorage.getItem(CODE_KEY)) { location.href = '/login'; return; }
           await askCode(!!localStorage.getItem(CODE_KEY));
           return await send(text, { fromVoice });
         }
@@ -818,5 +825,6 @@
     loadCredit({ announce: !!ownerParam });
   })();
   </script>
+  <script src="/account.js"></script>
 </body>
 </html>
