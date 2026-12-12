@@ -103,6 +103,14 @@
       border: 1px solid var(--border); background: var(--panel); color: var(--text);
       border-radius: 20px; padding: 6px 14px; font-size: 14px;
     }
+    .toolbar { max-width: 760px; margin: 0 auto 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .toolbar select {
+      font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 16px; max-width: 100%;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    }
+    .toolbar #modelSelect { flex: 1 1 180px; min-width: 0; }
+    .msg-meta { display: flex; gap: 8px; align-items: center; margin-top: 6px; font-size: 12px; color: var(--muted); }
+    .msg-meta button { border: none; background: none; color: var(--accent); font: inherit; font-size: 12px; padding: 0; cursor: pointer; }
     footer { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--border); }
     form { max-width: 760px; margin: 0 auto; display: flex; gap: 8px; align-items: flex-end; }
     textarea {
@@ -196,6 +204,10 @@
   <main id="main"><div class="wrap" id="messages"></div></main>
 
   <footer>
+    <div class="toolbar">
+      <select id="modelSelect" aria-label="Model"></select>
+      <select id="toneSelect" aria-label="Tone"></select>
+    </div>
     <form id="form">
       <button type="button" class="round" id="mic" data-i18n-title="mic_title">🎤</button>
       <textarea id="input" rows="1" dir="auto" data-i18n-ph="placeholder" autocomplete="off"></textarea>
@@ -256,11 +268,11 @@
   <script>
   (() => {
     const $ = (id) => document.getElementById(id);
-    const KEYS = { chat: 'amy.chat', chats: 'amy.chats', current: 'amy.current', memory: 'amy.memory', voice: 'amy.voice', lang: 'amy.lang' };
+    const KEYS = { chat: 'amy.chat', chats: 'amy.chats', current: 'amy.current', memory: 'amy.memory', voice: 'amy.voice', lang: 'amy.lang', model: 'amy.model', tone: 'amy.tone' };
     const LANGS = window.AMY_LANGS;               // زبان‌هایی که ترجمه‌ی دستی دارند
     const ALL = new Set([...Object.keys(LANGS), ...window.AMY_ALL_LANGS]); // همه‌ی زبان‌های دنیا
     const RTL = new Set(window.AMY_RTL);
-    const UI_CACHE = 'amy.ui.v4.';                 // ترجمه‌های خودکار رابط، به تفکیک زبان
+    const UI_CACHE = 'amy.ui.v5.';                 // ترجمه‌های خودکار رابط، به تفکیک زبان
     // اسم زبان به خط خودش (اگر مرورگر داده‌اش را دارد) و به انگلیسی
     const englishName = (code) => {
       try { return new Intl.DisplayNames(['en'], { type: 'language', fallback: 'none' }).of(code) || window.AMY_EXTRA_NAMES[code] || null; } catch { return window.AMY_EXTRA_NAMES[code] || null; }
@@ -472,7 +484,7 @@
       scrollDown();
       return el;
     }
-    function setBubble(el, role, text, { typing = false } = {}) {
+    function setBubble(el, role, text, { typing = false, model = '' } = {}) {
       if (role === 'assistant') {
         el.innerHTML = renderMarkdown(visibleText(text)) || '&nbsp;';
         if (!typing) window.AmyCode?.enhance(el, t);
@@ -481,6 +493,11 @@
           b.className = 'speak'; b.textContent = t('speak');
           b.onclick = () => speak(visibleText(text));
           el.appendChild(b);
+        }
+        // زیر هر جواب: اسم مدلی که جواب داده
+        if (!typing && model) {
+          const meta = document.createElement('div'); meta.className = 'msg-meta'; meta.dir = 'ltr';
+          meta.textContent = '🤖 ' + model; el.appendChild(meta);
         }
       } else {
         el.textContent = text;
@@ -502,7 +519,24 @@
     function renderChat() {
       $('messages').innerHTML = '';
       if (!chat.length) return renderEmpty();
-      for (const m of chat) addBubble(m.role, m.content);
+      for (const m of chat) addBubble(m.role, m.content, { model: m.model });
+      addRetry();
+    }
+    // دکمه‌ی «🔄 دوباره» زیر آخرین جواب: همان سؤال را دوباره (مثلاً با مدل یا لحن دیگری) می‌پرسد
+    function addRetry() {
+      $('messages').querySelectorAll('.retry').forEach((b) => b.remove());
+      const last = $('messages').lastElementChild;
+      if (!last || !last.classList.contains('assistant') || chat[chat.length - 1]?.role !== 'assistant') return;
+      let meta = last.querySelector('.msg-meta');
+      if (!meta) { meta = document.createElement('div'); meta.className = 'msg-meta'; meta.dir = 'ltr'; last.appendChild(meta); }
+      const b = document.createElement('button'); b.className = 'retry'; b.textContent = t('retry'); b.title = t('retry_title');
+      b.onclick = () => {
+        if (busy) return;
+        chat.pop(); last.remove();
+        const q = chat.pop(); $('messages').lastElementChild?.remove();
+        if (q) send(q.content);
+      };
+      meta.appendChild(b);
     }
 
     function toast(text) {
@@ -567,19 +601,21 @@
         const res = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'content-type': 'application/json', ...authHeaders() },
-          body: JSON.stringify({ messages: chat.slice(-30), memory, lang }),
+          body: JSON.stringify({ messages: chat.slice(-30), memory, lang, model: modelChoice, tone, voice: voiceOn || fromVoice }),
         });
         if (res.status === 401) {
           // رمز ورود لازم است: پیام را کنار می‌گذاریم، رمز را می‌پرسیم و دوباره می‌فرستیم
           bubble.remove(); chat.pop(); $('messages').lastElementChild?.remove();
           busy = false; $('send').disabled = false;
           await askCode(!!localStorage.getItem(CODE_KEY));
+          loadModels();
           return await send(text, { fromVoice });
         }
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
           throw new Error(err.error || `${t('server_error')} (${res.status})`);
         }
+        const usedModel = decodeURIComponent(res.headers.get('x-amifit-model') || '');
         const reader = res.body.getReader(); const dec = new TextDecoder();
         while (true) {
           const { value, done } = await reader.read();
@@ -588,10 +624,10 @@
           setBubble(bubble, 'assistant', answer, { typing: true }); scrollDown();
         }
         if (!answer.trim()) throw new Error(t('empty_reply'));
-        setBubble(bubble, 'assistant', answer);
+        setBubble(bubble, 'assistant', answer, { model: usedModel });
         applyMarkers(answer);
-        chat.push({ role: 'assistant', content: visibleText(answer) });
-        saveChat(); renderHistory();
+        chat.push({ role: 'assistant', content: visibleText(answer), ...(usedModel ? { model: usedModel } : {}) });
+        saveChat(); renderHistory(); addRetry();
         if (voiceOn || fromVoice) speak(visibleText(answer), { thenListen: fromVoice && voiceOn });
       } catch (e) {
         bubble.remove();
@@ -749,6 +785,50 @@
       e.target.value = '';
     };
 
+    // ---------- انتخاب مدل (Claude، ChatGPT، Grok، Gemini، NVIDIA…) و لحن ----------
+    // فهرست مدل‌ها از /api/models می‌آید؛ «پیش‌فرض» یعنی همان مدلی که صاحب برنامه در سرور گذاشته.
+    let modelChoice = localStorage.getItem(KEYS.model) || '';
+    let modelData = null;
+    function renderModels() {
+      const ms = $('modelSelect');
+      ms.innerHTML = ''; ms.title = t('model_title');
+      ms.appendChild(new Option(t('model_default'), ''));
+      if (modelData) {
+        const multi = new Set(modelData.models.map((m) => m.source)).size > 1;
+        for (const f of modelData.families) {
+          const items = modelData.models.filter((m) => m.family === f.id);
+          if (!items.length) continue;
+          const g = document.createElement('optgroup'); g.label = f.id === 'other' ? t('model_other') : f.label;
+          for (const m of items) g.appendChild(new Option(multi ? `${m.model} (${m.source})` : m.model, m.value));
+          ms.appendChild(g);
+        }
+      }
+      if (modelChoice && !modelData?.models.some((m) => m.value === modelChoice)) {
+        if (modelData) { modelChoice = ''; localStorage.removeItem(KEYS.model); } // مدل دیگر در دسترس نیست
+        else ms.appendChild(new Option(modelChoice.split(':').slice(1).join(':'), modelChoice));
+      }
+      ms.value = modelChoice;
+    }
+    async function loadModels() {
+      try {
+        const res = await fetch('/api/models', { headers: authHeaders(), cache: 'no-store' });
+        if (res.ok) { modelData = await res.json(); renderModels(); }
+      } catch { /* منو فقط «پیش‌فرض» را نشان می‌دهد */ }
+    }
+    $('modelSelect').onchange = (e) => {
+      modelChoice = e.target.value;
+      if (modelChoice) localStorage.setItem(KEYS.model, modelChoice); else localStorage.removeItem(KEYS.model);
+      toast(t('model_changed') + ' ' + (e.target.selectedOptions[0]?.textContent || ''));
+    };
+    const TONES = ['friendly', 'funny', 'teacher', 'coach', 'formal', 'brief'];
+    let tone = TONES.includes(localStorage.getItem(KEYS.tone)) ? localStorage.getItem(KEYS.tone) : 'friendly';
+    function renderTones() {
+      const ts = $('toneSelect'); ts.innerHTML = ''; ts.title = t('tone_title');
+      for (const k of TONES) ts.appendChild(new Option(t('tone_' + k), k));
+      ts.value = tone;
+    }
+    $('toneSelect').onchange = (e) => { tone = e.target.value; localStorage.setItem(KEYS.tone, tone); };
+
     // ---------- زبان ----------
     function applyLang() {
       document.documentElement.lang = lang;
@@ -759,7 +839,8 @@
       document.querySelectorAll('[data-i18n-title]').forEach((el) => (el.title = t(el.dataset.i18nTitle)));
       $('langSelect').title = t('language');
       if (!busy && !listening) $('status').textContent = t('status_idle');
-      renderVoiceToggle(); renderMemory(); renderHistory(); renderCredit(); renderApps();
+      renderVoiceToggle(); renderMemory(); renderHistory(); renderCredit(); renderApps(); renderModels(); renderTones();
+      $('messages').querySelectorAll('.retry').forEach((b) => { b.textContent = t('retry'); b.title = t('retry_title'); });
       if (!chat.length) renderEmpty();
       if (canSpeak()) pickVoice();
       translateUi(lang);
@@ -816,6 +897,7 @@
 
     renderChat(); applyLang(); input.focus();
     loadCredit({ announce: !!ownerParam });
+    loadModels();
   })();
   </script>
 </body>

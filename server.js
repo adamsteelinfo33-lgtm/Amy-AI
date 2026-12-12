@@ -6,6 +6,7 @@ import { handleChat } from './lib/chat.js';
 import { handleTranslate } from './lib/translate.js';
 import { handleCredit } from './lib/credit.js';
 import { handleApps } from './lib/apps.js';
+import { handleModels } from './lib/models.js';
 import { handleTTS, handleTranscribe, handleVoices } from './lib/media.js';
 
 const PORT = Number(process.env.PORT || 3000);
@@ -15,6 +16,7 @@ const API = {
   '/api/translate': handleTranslate,
   '/api/credit': handleCredit,
   '/api/apps': handleApps,
+  '/api/models': handleModels,
   '/api/tts': handleTTS,
   '/api/transcribe': handleTranscribe,
   '/api/voices': handleVoices,
