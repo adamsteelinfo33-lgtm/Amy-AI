@@ -28,6 +28,7 @@ window.AMY_LANGS = {
       no_stt: 'مرورگر شما تشخیص گفتار ندارد؛ Chrome یا Edge را امتحان کنید.', mic_denied: 'اجازه‌ی میکروفون داده نشد.',
       stt_error: 'خطا در تشخیص گفتار:', empty_reply: 'جوابی دریافت نشد. دوباره امتحان کنید.', server_error: 'خطای سرور',
       credit_title: "💳 اعتبار AvalAI (فقط شما می‌بینید). برای به‌روز کردن بزنید.", credit_error: "خواندن اعتبار AvalAI نشد", credit_irt: "تومان", credit_irr: "ریال", owner_on: "حالت صاحب برنامه فعال شد ✓",
+      model_title: "مدل هوش مصنوعی (مغز Amifit)", model_default: "🤖 مدل پیش‌فرض", model_other: "مدل‌های دیگر", model_changed: "از حالا جواب‌ها با:", tone_title: "لحن Amifit", tone_friendly: "🎭 خودمونی", tone_funny: "😄 شوخ", tone_teacher: "👩‍🏫 معلم", tone_coach: "💪 مربی", tone_formal: "👔 رسمی", tone_brief: "⚡ خلاصه", retry: "🔄 دوباره", retry_title: "همین سؤال را دوباره بپرس (مثلاً بعد از عوض کردن مدل یا لحن)",
     },
   },
   en: {
@@ -55,6 +56,7 @@ window.AMY_LANGS = {
       no_stt: 'Your browser has no speech recognition; try Chrome or Edge.', mic_denied: 'Microphone permission was denied.',
       stt_error: 'Speech recognition error:', empty_reply: 'No reply received. Please try again.', server_error: 'Server error',
       credit_title: "💳 AvalAI credit (only you can see this). Tap to refresh.", credit_error: "Could not read AvalAI credit", credit_irt: "Toman", credit_irr: "Rial", owner_on: "Owner mode enabled ✓",
+      model_title: "AI model (Amifit’s brain)", model_default: "🤖 Default model", model_other: "Other models", model_changed: "Answers will now use:", tone_title: "Amifit’s tone", tone_friendly: "🎭 Friendly", tone_funny: "😄 Funny", tone_teacher: "👩‍🏫 Teacher", tone_coach: "💪 Coach", tone_formal: "👔 Formal", tone_brief: "⚡ Brief", retry: "🔄 Retry", retry_title: "Ask the same question again (e.g. after switching model or tone)",
     },
   },
   de: {
@@ -82,6 +84,7 @@ window.AMY_LANGS = {
       no_stt: 'Dein Browser unterstützt keine Spracherkennung; versuche Chrome oder Edge.', mic_denied: 'Mikrofonzugriff wurde verweigert.',
       stt_error: 'Fehler bei der Spracherkennung:', empty_reply: 'Keine Antwort erhalten. Bitte versuche es erneut.', server_error: 'Serverfehler',
       credit_title: "💳 AvalAI-Guthaben (nur für dich sichtbar). Tippen zum Aktualisieren.", credit_error: "AvalAI-Guthaben konnte nicht gelesen werden", credit_irt: "Toman", credit_irr: "Rial", owner_on: "Besitzermodus aktiviert ✓",
+      model_title: "KI-Modell (Amifits Gehirn)", model_default: "🤖 Standardmodell", model_other: "Weitere Modelle", model_changed: "Antworten jetzt mit:", tone_title: "Tonfall", tone_friendly: "🎭 Locker", tone_funny: "😄 Witzig", tone_teacher: "👩‍🏫 Lehrerin", tone_coach: "💪 Coach", tone_formal: "👔 Förmlich", tone_brief: "⚡ Kurz", retry: "🔄 Nochmal", retry_title: "Dieselbe Frage nochmal stellen",
     },
   },
   ar: {
@@ -109,6 +112,7 @@ window.AMY_LANGS = {
       no_stt: 'متصفحك لا يدعم التعرف على الكلام؛ جرّب Chrome أو Edge.', mic_denied: 'تم رفض إذن الميكروفون.',
       stt_error: 'خطأ في التعرف على الكلام:', empty_reply: 'لم يصل أي رد. حاول مرة أخرى.', server_error: 'خطأ في الخادم',
       credit_title: "💳 رصيد AvalAI (أنت فقط تراه). اضغط للتحديث.", credit_error: "تعذّرت قراءة رصيد AvalAI", credit_irt: "تومان", credit_irr: "ريال", owner_on: "تم تفعيل وضع المالك ✓",
+      model_title: "نموذج الذكاء الاصطناعي", model_default: "🤖 النموذج الافتراضي", model_other: "نماذج أخرى", model_changed: "الإجابات الآن من:", tone_title: "النبرة", tone_friendly: "🎭 ودّية", tone_funny: "😄 مرحة", tone_teacher: "👩‍🏫 معلّمة", tone_coach: "💪 مدرّبة", tone_formal: "👔 رسمية", tone_brief: "⚡ مختصرة", retry: "🔄 مرة أخرى", retry_title: "اسأل السؤال نفسه مرة أخرى",
     },
   },
   tr: {
@@ -136,6 +140,7 @@ window.AMY_LANGS = {
       no_stt: 'Tarayıcın konuşma tanımayı desteklemiyor; Chrome veya Edge dene.', mic_denied: 'Mikrofon izni reddedildi.',
       stt_error: 'Konuşma tanıma hatası:', empty_reply: 'Yanıt alınamadı. Lütfen tekrar dene.', server_error: 'Sunucu hatası',
       credit_title: "💳 AvalAI bakiyesi (yalnızca siz görürsünüz). Yenilemek için dokunun.", credit_error: "AvalAI bakiyesi okunamadı", credit_irt: "Tümen", credit_irr: "Riyal", owner_on: "Sahip modu etkin ✓",
+      model_title: "Yapay zekâ modeli", model_default: "🤖 Varsayılan model", model_other: "Diğer modeller", model_changed: "Yanıtlar artık:", tone_title: "Ton", tone_friendly: "🎭 Samimi", tone_funny: "😄 Esprili", tone_teacher: "👩‍🏫 Öğretmen", tone_coach: "💪 Koç", tone_formal: "👔 Resmî", tone_brief: "⚡ Kısa", retry: "🔄 Tekrar", retry_title: "Aynı soruyu tekrar sor",
     },
   },
   fr: {
@@ -163,6 +168,7 @@ window.AMY_LANGS = {
       no_stt: 'Ton navigateur ne gère pas la reconnaissance vocale ; essaie Chrome ou Edge.', mic_denied: 'Accès au micro refusé.',
       stt_error: 'Erreur de reconnaissance vocale :', empty_reply: 'Aucune réponse reçue. Réessaie.', server_error: 'Erreur du serveur',
       credit_title: "💳 Crédit AvalAI (visible par vous seul). Touchez pour actualiser.", credit_error: "Impossible de lire le crédit AvalAI", credit_irt: "Toman", credit_irr: "Rial", owner_on: "Mode propriétaire activé ✓",
+      model_title: "Modèle d’IA", model_default: "🤖 Modèle par défaut", model_other: "Autres modèles", model_changed: "Réponses maintenant avec :", tone_title: "Ton", tone_friendly: "🎭 Amical", tone_funny: "😄 Drôle", tone_teacher: "👩‍🏫 Prof", tone_coach: "💪 Coach", tone_formal: "👔 Formel", tone_brief: "⚡ Bref", retry: "🔄 Réessayer", retry_title: "Reposer la même question",
     },
   },
   es: {
@@ -190,6 +196,7 @@ window.AMY_LANGS = {
       no_stt: 'Tu navegador no tiene reconocimiento de voz; prueba Chrome o Edge.', mic_denied: 'Se denegó el permiso del micrófono.',
       stt_error: 'Error de reconocimiento de voz:', empty_reply: 'No se recibió respuesta. Inténtalo de nuevo.', server_error: 'Error del servidor',
       credit_title: "💳 Crédito de AvalAI (solo tú lo ves). Toca para actualizar.", credit_error: "No se pudo leer el crédito de AvalAI", credit_irt: "Tomán", credit_irr: "Rial", owner_on: "Modo propietario activado ✓",
+      model_title: "Modelo de IA", model_default: "🤖 Modelo predeterminado", model_other: "Otros modelos", model_changed: "Ahora responde con:", tone_title: "Tono", tone_friendly: "🎭 Cercano", tone_funny: "😄 Divertido", tone_teacher: "👩‍🏫 Profe", tone_coach: "💪 Coach", tone_formal: "👔 Formal", tone_brief: "⚡ Breve", retry: "🔄 Repetir", retry_title: "Volver a hacer la misma pregunta",
     },
   },
   it: {
@@ -217,6 +224,7 @@ window.AMY_LANGS = {
       no_stt: 'Il tuo browser non supporta il riconoscimento vocale; prova Chrome o Edge.', mic_denied: 'Permesso del microfono negato.',
       stt_error: 'Errore di riconoscimento vocale:', empty_reply: 'Nessuna risposta ricevuta. Riprova.', server_error: 'Errore del server',
       credit_title: "💳 Credito AvalAI (lo vedi solo tu). Tocca per aggiornare.", credit_error: "Impossibile leggere il credito AvalAI", credit_irt: "Toman", credit_irr: "Rial", owner_on: "Modalità proprietario attiva ✓",
+      model_title: "Modello di IA", model_default: "🤖 Modello predefinito", model_other: "Altri modelli", model_changed: "Ora risponde con:", tone_title: "Tono", tone_friendly: "🎭 Amichevole", tone_funny: "😄 Divertente", tone_teacher: "👩‍🏫 Insegnante", tone_coach: "💪 Coach", tone_formal: "👔 Formale", tone_brief: "⚡ Breve", retry: "🔄 Riprova", retry_title: "Rifai la stessa domanda",
     },
   },
   ru: {
@@ -244,6 +252,7 @@ window.AMY_LANGS = {
       no_stt: 'Браузер не поддерживает распознавание речи; попробуй Chrome или Edge.', mic_denied: 'Доступ к микрофону запрещён.',
       stt_error: 'Ошибка распознавания речи:', empty_reply: 'Ответ не получен. Попробуй ещё раз.', server_error: 'Ошибка сервера',
       credit_title: "💳 Баланс AvalAI (видите только вы). Нажмите, чтобы обновить.", credit_error: "Не удалось получить баланс AvalAI", credit_irt: "томан", credit_irr: "риал", owner_on: "Режим владельца включён ✓",
+      model_title: "Модель ИИ", model_default: "🤖 Модель по умолчанию", model_other: "Другие модели", model_changed: "Теперь отвечает:", tone_title: "Тон", tone_friendly: "🎭 Дружеский", tone_funny: "😄 С юмором", tone_teacher: "👩‍🏫 Учитель", tone_coach: "💪 Коуч", tone_formal: "👔 Официальный", tone_brief: "⚡ Кратко", retry: "🔄 Ещё раз", retry_title: "Задать тот же вопрос ещё раз",
     },
   },
   zh: {
@@ -271,6 +280,7 @@ window.AMY_LANGS = {
       no_stt: '你的浏览器不支持语音识别；请试试 Chrome 或 Edge。', mic_denied: '麦克风权限被拒绝。',
       stt_error: '语音识别出错：', empty_reply: '没有收到回复，请重试。', server_error: '服务器错误',
       credit_title: "💳 AvalAI 余额（仅你可见）。点击刷新。", credit_error: "无法读取 AvalAI 余额", credit_irt: "土曼", credit_irr: "里亚尔", owner_on: "已启用所有者模式 ✓",
+      model_title: "AI 模型", model_default: "🤖 默认模型", model_other: "其他模型", model_changed: "现在使用：", tone_title: "语气", tone_friendly: "🎭 亲切", tone_funny: "😄 幽默", tone_teacher: "👩‍🏫 老师", tone_coach: "💪 教练", tone_formal: "👔 正式", tone_brief: "⚡ 简短", retry: "🔄 重试", retry_title: "再问一次同样的问题",
     },
   },
 };
